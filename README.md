@@ -1,6 +1,6 @@
 # tinyloops
 
-Seamless little 3D loops, generated from a recipe. Thirteen places, twelve styles, any combination.
+Seamless little 3D loops, generated from a recipe. Thirteen places made by hand, twelve styles, and a generator that never stops making new ones.
 
 Watch and play with them at **[tinyloops-omega.vercel.app](https://tinyloops-omega.vercel.app)**.
 
@@ -22,11 +22,23 @@ the existing places and building new ones: [skills/tinyloops/SKILL.md](skills/ti
     npm run render         # render every film in recipes/gallery.json to out/
 
     node bin/tinyloops.mjs render --place reef --style riso --palette neon --actor cat --format square --seed 7
+    node bin/tinyloops.mjs render --place endless --seed 42  # world 42 of 58,344
     node bin/tinyloops.mjs random --count 10  # ten surprise films
     node bin/tinyloops.mjs list            # every place, style, palette, character and format
 
 Rendering needs Node 22 or newer, Google Chrome and ffmpeg. The films themselves aren't in this
 repository; `npm run render` makes them. Building the site only needs Node and ffmpeg.
+
+## Endless worlds
+
+Scroll past the handmade films and the library keeps making new ones. Each is built from its
+number by `src/endless/`: one of 17 grounds, 24 landmarks, 13 stories and 11 kinds of weather,
+dealt so that a combination first repeats after 58,344 worlds. Nothing is stored. The browser
+draws them live, composes the music and makes the MP4 when someone asks for it.
+
+To add to it, write one more function in `grounds.js`, `landmarks.js`, `stories.js` or `air.js`,
+and give it a name in `index.js`. Keep the number of each free of common factors, or
+combinations come round sooner.
 
 ## Film library
 
@@ -58,7 +70,7 @@ Every place has its own things to do; the site lists three beside each film and 
 
 | Key | What it does |
 | --- | --- |
-| `place` | The world and its story |
+| `place` | The world and its story; `endless` makes a new one for every `seed` |
 | `style` | How it is drawn |
 | `palette` | Colours |
 | `actor`, `crew` | Who is in it, and how many |

@@ -7,9 +7,10 @@ description: Make seamless looping 3D diorama videos (MP4 with music) from code,
 
 tinyloops turns a short recipe into a looping 3D film with its own soundtrack. No AI video model and no API key: everything is three.js drawn frame by frame in headless Chrome.
 
-There are two ways to make a film. Pick one from the request:
+There are three ways to make a film. Pick one from the request:
 
 - **Remix**: the idea fits one of the 13 places below. One command, usually under a minute.
+- **Surprise**: they want something new but don't mind what. `--place endless --seed <any whole number>` builds a different world for each seed, with its own ground, landmark and story. Look at stills of a few seeds and render the best.
 - **New place**: the idea needs its own world. Write one file, look at stills, render. Prefer this when the person describes something the places don't have.
 
 If they gave no idea, invent one small, funny, specific story and build a new place for it.
@@ -38,7 +39,7 @@ node bin/tinyloops.mjs render --place reef --style riso --palette neon --actor c
 
 | Option | Values |
 | --- | --- |
-| `--place` | falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons, kaiten (a sushi belt) |
+| `--place` | falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons, kaiten (a sushi belt), endless (a new world for every seed) |
 | `--style` | pixel, onebit, riso, ascii, crt, etch, mini, lcd, blueprint, stitch, papercut, led |
 | `--palette` | grotto, tide, alpine, neon, meadow, dune, trench, ember, steel, picnic, parlour, orchard, dotmatrix, bubblegum |
 | `--actor` | ghost, cat, frog, robot, duck, astronaut, sprout, imp (comma-separate for a mixed crew) |

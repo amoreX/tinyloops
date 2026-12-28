@@ -56,10 +56,7 @@ function entry(film) {
   item.className = 'entry';
   item.role = 'listitem';
   item.innerHTML = `<a>
-    <div class="frame">
-      <img loading="lazy" alt="">
-      <video muted playsinline loop preload="none" aria-hidden="true"></video>
-    </div>
+    <div class="frame"></div>
     <div class="caption"><strong></strong><span></span></div>
   </a>`;
   item.querySelector('a').href = filmLink(film);
@@ -67,6 +64,14 @@ function entry(film) {
   item.querySelector('span').textContent = film.style;
   const frame = item.querySelector('.frame');
   frame.style.aspectRatio = film.width + '/' + film.height;
+  if (film.score) drawn(film, frame);
+  else filmed(film, frame);
+  return item;
+}
+
+function filmed(film, frame) {
+  frame.innerHTML = `<img loading="lazy" alt="">
+    <video muted playsinline loop preload="none" aria-hidden="true"></video>`;
   const img = frame.querySelector('img'), video = frame.querySelector('video');
   img.onerror = () => {
     img.remove();
@@ -84,17 +89,19 @@ function entry(film) {
     if (!img.isConnected) frame.textContent = 'Preview unavailable';
   };
   observer.observe(video);
-  return item;
 }
 
-// Place the next film in the shortest column. DOM and keyboard order stay
-// top to bottom, then left to right for films starting at the same height.
-function layout() {
-  const style = getComputedStyle(grid);
-  const columns = Number(style.getPropertyValue('--columns'));
-  const step = (grid.clientWidth + parseFloat(style.columnGap)) / columns;
-  const heights = Array(columns).fill(0);
-  const items = Array.from(grid.children);
+function drawn(film, frame) {
+  const canvas = document.createElement('canvas');
+  canvas.ariaHidden = 'true';
+  frame.style.background = film.colour;
+  frame.append(canvas);
+}
+
+// Place each film in the shortest column. DOM and keyboard order stay top to
+// bottom, then left to right for films starting at the same height.
+let heights = [], step = 0;
+function add(items) {
   const sizes = items.map(item => item.getBoundingClientRect().height);
   items.forEach((item, i) => {
     const y = Math.min(...heights), column = heights.indexOf(y);
@@ -104,10 +111,67 @@ function layout() {
   });
   grid.style.height = Math.max(...heights) + 'px';
 }
-const resize = new ResizeObserver(layout);
-resize.observe(grid);
+function layout() {
+  const style = getComputedStyle(grid);
+  const columns = Number(style.getPropertyValue('--columns'));
+  step = (grid.clientWidth + parseFloat(style.columnGap)) / columns;
+  heights = Array(columns).fill(0);
+  add(Array.from(grid.children));
+}
 
 const films = (await loadFilms()).filter(film => !film.version);
 grid.replaceChildren(...films.map(entry));
-for (const child of grid.children) resize.observe(child);
-if (films.length) layout();
+if (films.length) {
+  layout();
+  let width = grid.clientWidth;
+  new ResizeObserver(() => {
+    if (grid.clientWidth === width) return; // only taller
+    width = grid.clientWidth;
+    layout();
+    endless?.tiles.resize();
+    grow();
+  }).observe(grid);
+  // The filmed ones come first; the rest can wait until they are up.
+  if (document.readyState === 'complete') begin();
+  else addEventListener('load', begin, { once: true });
+}
+
+// After the filmed ones, new worlds are made for as long as someone keeps scrolling.
+// Each visit starts somewhere else. Coming back from a film returns to the same place.
+let endless, first, made = 0;
+async function begin() {
+  let saved;
+  try {
+    const back = performance.getEntriesByType('navigation')[0]?.type !== 'navigate' || document.referrer.startsWith(location.origin + '/film/');
+    if (back) saved = JSON.parse(sessionStorage.getItem('library'));
+  } catch {}
+  try {
+    const [{ WORLDS, filmOf }, tiles] = await Promise.all([import('./endless.js'), import('./tiles.js')]);
+    endless = { WORLDS, filmOf, tiles };
+  } catch (error) {
+    console.warn('No new worlds without WebGL', error);
+    return;
+  }
+  first = saved?.first ?? Math.floor(Math.random() * endless.WORLDS);
+  if (saved) {
+    more(Math.min(saved.made, 600));
+    if (saved.y > scrollY) scrollTo(0, saved.y);
+  }
+  grow();
+  addEventListener('scroll', grow, { passive: true });
+  addEventListener('pagehide', () => {
+    try { sessionStorage.setItem('library', JSON.stringify({ first, made, y: scrollY })); } catch {}
+  });
+}
+function more(count) {
+  const batch = Array.from({ length: count }, () => endless.filmOf((first + made++) % endless.WORLDS));
+  const items = batch.map(entry);
+  grid.append(...items);
+  add(items);
+  items.forEach((item, i) => endless.tiles.show(batch[i], item.querySelector('canvas')));
+}
+function grow() {
+  if (!endless) return;
+  const top = grid.getBoundingClientRect().top;
+  while (top + Math.min(...heights) < innerHeight * 3) more(6);
+}

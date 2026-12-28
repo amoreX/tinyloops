@@ -24,7 +24,7 @@ function noiseTexture(seed, n = 128) {
 export function makeKit(scene, pal, seed, opts = {}) {
   const r = rng(seed), noise = makeNoise(seed);
   const c = Object.fromEntries(Object.entries(pal).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, new THREE.Color(v)]));
-  const shared = { uU: { value: 0 }, uNoise: { value: noiseTexture(seed) }, uGrid: { value: new THREE.Vector2(1, 1) }, uReflect: { value: null }, uFade: { value: new THREE.Vector4(0, 0, 1e5, 1e6) }, uBg: { value: c.bg.clone() } };
+  const shared = { uU: { value: 0 }, uNoise: { value: opts.noise === false ? null : noiseTexture(seed) }, uGrid: { value: new THREE.Vector2(1, 1) }, uReflect: { value: null }, uFade: { value: new THREE.Vector4(0, 0, 1e5, 1e6) }, uBg: { value: c.bg.clone() } };
   const waters = [], swarms = [];
   const col = (v) => (v instanceof THREE.Color ? v : c[v] ? c[v] : new THREE.Color(v));
   const mixc = (a, b, k) => col(a).clone().lerp(col(b), k);

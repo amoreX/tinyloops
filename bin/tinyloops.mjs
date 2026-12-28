@@ -22,7 +22,7 @@ async function renderAll(list) {
   if (bad) process.exitCode = 1;
 }
 const pick = ({ jobs, out, at, count, width, port, ...q }) => q;
-const list = () => { const row = (k, o) => console.log(`${k.padEnd(9)}${o.join(', ')}`); row('place', Object.keys(PLACES)); row('style', Object.keys(STYLES)); row('palette', Object.keys(PALETTES)); row('actor', ACTORS); row('format', Object.keys(FORMATS)); };
+const list = () => { const row = (k, o) => console.log(`${k.padEnd(9)}${o.join(', ')}`); row('place', [...Object.keys(PLACES), 'endless (a new world for every --seed)']); row('style', Object.keys(STYLES)); row('palette', Object.keys(PALETTES)); row('actor', ACTORS); row('format', Object.keys(FORMATS)); };
 
 if (cmd === 'render') await renderAll([pick(flags)]);
 else if (cmd === 'batch') { const only = flags.only && [].concat(flags.only); await renderAll(JSON.parse(readFileSync(args[0], 'utf8')).filter((q) => !only || only.includes(resolve(q).id))); }

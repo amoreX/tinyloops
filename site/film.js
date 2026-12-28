@@ -6,13 +6,30 @@ import { soundtrack } from './sound.js';
 const remembered = () => { try { return localStorage.getItem('sound'); } catch { return null; } };
 const remember = value => { try { localStorage.setItem('sound', value); } catch {} };
 
-const films = await loadFilms();
 const id = new URLSearchParams(location.search).get('id');
-const index = films.findIndex(f => f.id === id);
-if (index >= 0) openFilm(films[index]);
-else if (films.length) message('Film not found.', 'Browse films', () => location.assign('/'));
+const world = id?.match(/^endless-(\d{1,5})$/);
+if (world) {
+  // A generated film: its number is all there is to load.
+  try {
+    const { WORLDS, filmOf } = await import('./endless.js');
+    const n = world[1] % WORLDS;
+    message();
+    openFilm(filmOf(n), [filmOf((n + WORLDS - 1) % WORLDS), filmOf((n + 1) % WORLDS)]);
+  } catch (error) {
+    console.warn(error);
+    message('Couldn’t load the film.', 'Try again', () => location.reload());
+  }
+} else {
+  const films = await loadFilms();
+  const film = films.find(f => f.id === id);
+  if (film) {
+    const row = films.filter(f => !f.version);
+    const at = row.findIndex(f => f.recipe.place === film.recipe.place);
+    openFilm(film, row.length < 2 ? [] : [row[(at - 1 + row.length) % row.length], row[(at + 1) % row.length]]);
+  } else if (films.length) message('Film not found.', 'Browse films', () => location.assign('/'));
+}
 
-function openFilm(film) {
+function openFilm(film, beside) {
   const title = film.name + ' · ' + film.style + ' · tinyloops';
   const description = film.where + '. Play with the 3D scene or watch the ' + film.recipe.seconds + '-second loop.';
   document.title = title;
@@ -27,15 +44,13 @@ function openFilm(film) {
   }
   $('film').style.setProperty('--ratio', film.width / film.height);
   $('name').textContent = film.name;
-  const row = films.filter(f => !f.version);
-  const at = row.findIndex(f => f.recipe.place === film.recipe.place);
-  for (const [key, step] of [['prev', -1], ['next', 1]]) {
-    const other = row[(at + step + row.length) % row.length];
-    $(key).href = filmLink(other);
-    $(key).title = other.name + ', ' + other.style;
-  }
-  $('browse').hidden = row.length < 2;
-  $('download').href = film.url;
+  beside.forEach((other, i) => {
+    const link = $(['prev', 'next'][i]);
+    link.href = filmLink(other);
+    link.title = other.name + ', ' + other.style;
+  });
+  $('browse').hidden = !beside.length;
+  if (film.url) $('download').href = film.url;
   let canvas = $('scene');
   const video = $('video'), time = $('time'), sound = $('sound');
   canvas.setAttribute('aria-label', film.name + ', interactive scene');
@@ -43,10 +58,18 @@ function openFilm(film) {
   if (film.poster) {
     $('poster').src = video.poster = film.poster;
     $('poster').onerror = () => { $('poster').hidden = true; };
+  } else {
+    $('poster').hidden = true;
+    $('stage').style.background = film.colour ?? '';
   }
   $('film').hidden = false;
 
-  const music = soundtrack(film.sound, () => syncMusic());
+  let score;
+  const wav = async () => {
+    score ??= import('./compose.js').then(({ compose }) => compose(film));
+    return (await score).slice(0); // whoever decodes it takes the bytes
+  };
+  const music = soundtrack(film.sound ?? wav, () => syncMusic());
   let live, watching = false, playing = !reduced.matches, audible = remembered() !== 'off';
   let recipe = film.recipe, saving = false, mounted = 0, sharp = 0;
   let u = 0, last = 0, frame, seeking = false;
@@ -122,7 +145,11 @@ function openFilm(film) {
     const scene = live;
     live = null;
     scene?.dispose();
-    mode(true);
+    if (film.url) return mode(true);
+    canvas.hidden = true;
+    $('download').hidden = true;
+    $('status').classList.remove('loading');
+    $('status').textContent = 'This film is drawn live, and this browser can’t draw it. The ones at the top of the library have videos.';
   }
   video.onloadedmetadata = () => { video.currentTime = u * video.duration; };
   video.onerror = () => {
@@ -316,6 +343,40 @@ function openFilm(film) {
     for (const type of ['pointermove', 'pointerdown']) player.addEventListener(type, stir, { capture: true });
   }
 
+  if (!film.url) make();
+  // There is no video of a generated film until someone asks for one.
+  async function make() {
+    const link = $('download');
+    link.href = '#';
+    link.removeAttribute('download');
+    const { canMake, makeMp4 } = await import('./mp4.js');
+    link.hidden = !canMake;
+    const leaving = event => event.preventDefault();
+    link.onclick = async event => {
+      if (link.download) return; // made already
+      event.preventDefault();
+      if (saving) return;
+      saving = true;
+      sync();
+      addEventListener('beforeunload', leaving);
+      $('status').textContent = '';
+      link.textContent = 'Making 0%';
+      try {
+        const file = await makeMp4(film.recipe, await wav(), done => { link.textContent = 'Making ' + Math.round(done * 100) + '%'; });
+        link.href = URL.createObjectURL(file);
+        link.download = 'tinyloops-' + film.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.mp4';
+      } catch (error) {
+        console.warn(error);
+        $('status').textContent = 'Couldn’t make the video. ' + error.message;
+      }
+      removeEventListener('beforeunload', leaving);
+      link.textContent = 'Download MP4';
+      saving = false;
+      sync();
+      if (link.download) link.click();
+    };
+  }
+
   if (film.editable) edit();
   async function edit() {
     const [{ editor }, { resolve }] = await Promise.all([import('./edit.js'), import('/src/index.js')]);
@@ -368,7 +429,7 @@ function openFilm(film) {
         $('download').href = result.url;
         $('download').hidden = false;
         $('save').hidden = true;
-        $('status').textContent = 'Saved. It’s in your library too.';
+        $('status').textContent = 'Saved. Your version is ready to download.';
       } catch (error) {
         $('status').textContent = 'Couldn’t save the film. ' + error.message;
       }

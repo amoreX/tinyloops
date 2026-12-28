@@ -25,21 +25,30 @@ function glyphs() {
   const t = new THREE.CanvasTexture(cv); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; return t;
 }
 
-/** recipe -> { draw(u), recipe, width, height, dispose() } */
-export function createEngine(canvas, recipe, place) {
+/** One renderer that many loops can draw with: browsers only allow a page a handful of them. */
+export function createRenderer(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  return renderer;
+}
+
+/**
+ * recipe -> { draw(u), recipe, width, height, dispose() }
+ * With a `shared` renderer the loop draws into the bottom left corner of that renderer's canvas.
+ */
+export function createEngine(canvas, recipe, place, shared) {
   const [bw, bh] = recipe.size ?? FORMATS[recipe.format], sc = recipe.scale ?? 1, W = Math.round(bw * sc), H = Math.round(bh * sc);
   const style = STYLES[recipe.style], pal = { ...PALETTES[recipe.palette], ...(recipe.colors ?? {}) };
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const renderer = shared ?? createRenderer(canvas); if (!shared) renderer.setSize(W, H, false);
 
   const cell = (recipe.cell ?? style.cell) * sc, grid = style.glyph ? [Math.round(W / (style.glyph[0] * sc)), Math.round(H / (style.glyph[1] * sc))] : [Math.round(W / cell), Math.round(H / cell)];
   const scene = new THREE.Scene(), world = new THREE.Group(); scene.add(world);
-  const kit = makeKit(world, pal, recipe.seed); kit.shared.uGrid.value.set(...grid);
+  const kit = makeKit(world, pal, recipe.seed, { noise: place.id !== 'endless' }); kit.shared.uGrid.value.set(...grid);
   const cam = new THREE.PerspectiveCamera(24, W / H, 1, 200); cam.layers.enable(1);
 
   // light rig, tinted by the palette
-  const key = new THREE.DirectionalLight(kit.c.key, pal.keyI * (recipe.light ?? 1)); key.position.set(-9, 16, 11); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.05;
+  const key = new THREE.DirectionalLight(kit.c.key, pal.keyI * (recipe.light ?? 1)); key.position.set(-9, 16, 11); key.castShadow = true; key.shadow.mapSize.setScalar(shared ? 1024 : 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.05;
   const hemi = new THREE.HemisphereLight(kit.c.amb, kit.mixc('amb', 'ground2', 0.7), pal.ambI * 1.5 * (recipe.light ?? 1)); world.add(key, key.target, hemi);
 
   const crew = Math.max(1, recipe.crew ?? 1), cast = Array.isArray(recipe.actor) ? recipe.actor : [recipe.actor];
@@ -103,7 +112,13 @@ export function createEngine(canvas, recipe, place) {
       const B = blur.uniforms; const go = (t, d, th, rt) => { B.t.value = t; B.d.value.set(...d); B.th.value = th; pass(blur, rt); };
       go(rtC.texture, [1 / bw2, 0], recipe.bloomAt ?? 0.62, rtB[0]); go(rtB[0].texture, [0, 1 / bh2], 0, rtB[1]); go(rtB[1].texture, [1.6 / bw2, 0], 0, rtB[0]); go(rtB[0].texture, [0, 1.6 / bh2], 0, rtB[1]);
     }
-    fin.uniforms.uU.value = u; fin.uniforms.uNear.value = cam.near; fin.uniforms.uFar.value = cam.far; pass(fin, null); live.after?.();
+    fin.uniforms.uU.value = u; fin.uniforms.uNear.value = cam.near; fin.uniforms.uFar.value = cam.far; if (shared) { renderer.setRenderTarget(null); renderer.setViewport(0, 0, W, H); } pass(fin, null); live.after?.();
   }
-  return { draw, recipe, width: W, height: H, renderer, film, live, cam, world, kit, everyone, place, gone: false, dispose() { if (this.gone) return; this.gone = true; renderer.dispose(); renderer.forceContextLoss?.(); } };
+  return { draw, recipe, width: W, height: H, renderer, film, live, cam, world, kit, everyone, place, gone: false, dispose() {
+    if (this.gone) return; this.gone = true;
+    if (!shared) { renderer.dispose(); renderer.forceContextLoss?.(); return; }
+    const used = new Set([rtC, rtC.depthTexture, rtN, rtR, ...rtB, nmat, quad.geometry, blur, fin, kit.shared.uNoise.value, fin.uniforms.tG.value, key.shadow.map]);
+    scene.traverse((m) => { if (m.isInstancedMesh) used.add(m); if (m.geometry) used.add(m.geometry); if (m.material) used.add(m.material); });
+    used.forEach((x) => x?.dispose());
+  } };
 }

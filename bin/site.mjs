@@ -51,10 +51,10 @@ for (const file of readdirSync(path.join(root, 'site'), { recursive: true, withF
   if (src.endsWith('.html')) page(src);
   else copy(src);
 }
-for (const file of ['index.js', 'live.js', 'play/index.js', 'play/sfx.js']) copy('src/' + file);
-for (const dir of ['src/core', 'src/places']) {
+for (const file of ['index.js', 'names.js', 'live.js', 'play/index.js', 'play/sfx.js']) copy('src/' + file);
+for (const dir of ['src/core', 'src/places', 'src/endless']) {
   for (const file of readdirSync(path.join(root, dir))) {
-    if (file.endsWith('.js') && file !== 'audio.js') copy(dir + '/' + file);
+    if (file.endsWith('.js')) copy(dir + '/' + file);
   }
 }
 for (const file of ['three.module.js', 'three.core.js']) copy('node_modules/three/build/' + file, 'vendor/' + file);

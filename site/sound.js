@@ -1,7 +1,14 @@
 import { makeSfx } from '/src/play/sfx.js';
 
+async function download(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(response.statusText);
+  return response.arrayBuffer();
+}
+
+// `from` is an address, or a function that returns the sound file's bytes.
 // Decode only on request. Each new source starts at the current loop position.
-export function soundtrack(url, ready) {
+export function soundtrack(from, ready) {
   let context, buffer, source, fx, loading, changed;
   function stop() {
     source?.stop();
@@ -16,10 +23,7 @@ export function soundtrack(url, ready) {
       context.resume(); // browsers hold this until the first click or key press
       fx ??= makeSfx(context);
       if (buffer) return;
-      loading ??= fetch(url).then(async response => {
-        if (!response.ok) throw new Error(response.statusText);
-        return context.decodeAudioData(await response.arrayBuffer());
-      });
+      loading ??= (typeof from === 'string' ? download(from) : from()).then(data => context.decodeAudioData(data));
       try {
         buffer = await loading;
       } finally {

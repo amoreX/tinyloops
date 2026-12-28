@@ -55,7 +55,8 @@ export function soundtrack(place, recipe) {
   // circular Schroeder-ish reverb: run the loop twice, keep the settled second pass
   const out = [new Float32Array(n), new Float32Array(n)];
   [0, 1].forEach((c) => { const combs = [1557, 1617, 1491, 1422, 1277, 1356].map((l) => ({ b: new Float32Array(l + c * 23), i: 0, lp: 0 })), aps = [556, 441, 341].map((l) => ({ b: new Float32Array(l + c * 23), i: 0 })); for (let p = 0; p < 2; p++) for (let i = 0; i < n; i++) { let s = 0; const x = wet[c][i]; for (const q of combs) { const y = q.b[q.i]; q.lp = y * 0.62 + q.lp * 0.38; q.b[q.i] = x + q.lp * 0.86; q.i = (q.i + 1) % q.b.length; s += y; } s /= 5; for (const q of aps) { const y = q.b[q.i], z = -s + y; q.b[q.i] = s + y * 0.5; q.i = (q.i + 1) % q.b.length; s = z; } if (p) out[c][i] = dry[c][i] + s * 0.55; } });
-  let pk = 0; for (const o of out) for (const v of o) pk = Math.max(pk, Math.abs(v)); const g = 0.84 / (pk || 1), buf = Buffer.alloc(44 + n * 4); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 4, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 4, 40);
-  for (let i = 0; i < n; i++) { buf.writeInt16LE(Math.round(Math.tanh(out[0][i] * g * 1.15) * 32000 * 0.88), 44 + i * 4); buf.writeInt16LE(Math.round(Math.tanh(out[1][i] * g * 1.15) * 32000 * 0.88), 46 + i * 4); }
-  return buf;
+  let pk = 0; for (const o of out) for (const v of o) pk = Math.max(pk, Math.abs(v)); const g = 0.84 / (pk || 1), wav = new DataView(new ArrayBuffer(44 + n * 4)), text = (at, s) => { for (let i = 0; i < s.length; i++) wav.setUint8(at + i, s.charCodeAt(i)); };
+  text(0, 'RIFF'); wav.setUint32(4, 36 + n * 4, true); text(8, 'WAVEfmt '); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 2, true); wav.setUint32(24, SR, true); wav.setUint32(28, SR * 4, true); wav.setUint16(32, 4, true); wav.setUint16(34, 16, true); text(36, 'data'); wav.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { wav.setInt16(44 + i * 4, Math.round(Math.tanh(out[0][i] * g * 1.15) * 32000 * 0.88), true); wav.setInt16(46 + i * 4, Math.round(Math.tanh(out[1][i] * g * 1.15) * 32000 * 0.88), true); }
+  return new Uint8Array(wav.buffer);
 }

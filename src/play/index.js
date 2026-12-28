@@ -224,4 +224,29 @@ export const PLAY = {
       land(b, hit) { if (P.plates.includes(b.g) && hit > 3) L.burst(b.p, ['light', 'hot', 'leaf2'], { n: 10, up: 3, out: 1.6, size: 0.14 }); },
     };
   },
+
+  /** Worlds from the generator. The landmark brings its own toy; see src/endless/landmarks.js. */
+  endless(L) {
+    const { parts: P, live } = L, [text, big] = P.mark, turns = /spin|roll|scratch|clock|max/i.test(text), rung = new Set(), mid = L.V();
+    const things = P.things.filter((g) => !g.isInstancedMesh && !g.isLight); let v = 0, jv = 0, held = false;
+    const cheer = () => { L.did('mark'); L.burst(big.getWorldPosition(L.V()).add(L.V(0, 2, 0.6)), ['glow', 'light', 'hot'], { n: 26, up: 7, out: 3.4, spread: 1.4 }); };
+    const poke = { tap() { if (turns) { v += 7; L.sfx('whistle'); } else { jv = 9; L.sfx('boing'); } big.isGroup ? L.nudge(big, 5) : 0; cheer(); } };
+    if (turns) Object.assign(poke, {
+      start() { held = true; big.getWorldPosition(mid); L.sfx('grab'); },
+      drag(e) { const a = L.twist(e, mid); live.spin += a; v = clamp(L.lerp(v, a * 60, 0.4), -16, 16); L.sfx('tick', { every: 0.09 }); },
+      drop() { held = false; if (Math.abs(v) > 1.5) cheer(); L.sfx('throw'); },
+    });
+    things.forEach((g) => L.toy(g, poke));
+    P.bits.forEach((g, i) => { const tap = () => { L.nudge(g, 11); L.glow(g, 1.4); L.sfx('chime', { n: i * 2 }); L.burst(L.wpos(g).add(L.V(0, 1.3, 0)), ['glow', 'light'], { n: 7, up: 3, out: 1.4, size: 0.14 }); rung.add(i); if (rung.size === P.bits.length) L.did('bits'); }; L.toy(g, { ...L.pull(g), g, tap });
+      L.zone({ tap, behind: true, sphere: () => ({ c: L.wpos(g).add(L.V(0, 1, 0)), r: 0.75 }) }); }); // poles are thin, fingers aren't
+    return {
+      tries: [['mark', text], ['throw', 'Throw someone off the edge'], ['bits', `Tap all five ${P.kind}s`]],
+      deep: true, floor: (x, z) => (Math.hypot(x, z) < 5.1 ? 0 : null),
+      step(dt) {
+        if (!held) { live.spin += v * dt; v *= Math.exp(-0.9 * dt); }
+        jv += (-190 * live.jump - 5 * jv) * dt; live.jump = clamp(live.jump + jv * dt, 0, 1.2); if (!live.jump && jv < 0) jv *= -0.4;
+        for (const b of L.bodies.values()) if (b.g.userData.actor && b.mode === 'fly' && b.p.y < -2 && !b.fell) { b.fell = true; L.sfx('whistle'); L.did('throw'); }
+      },
+    };
+  },
 };

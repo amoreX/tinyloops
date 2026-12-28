@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { STYLE_NAMES } from './names.js';
-import { FORMATS, PLACES, resolve } from './index.js';
+import { FORMATS, placeOf, resolve } from './index.js';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -10,13 +10,13 @@ export function slides(out) {
   const base = read(new URL('../recipes/gallery.json', import.meta.url)).map(resolve);
   const ids = new Set(base.map(q => q.id));
   const extra = readdirSync(out).filter(f => /^[^.].*\.json$/.test(f))
-    .map(f => read(path.join(out, f))).filter(q => PLACES[q.place] && !ids.has(q.id));
+    .map(f => read(path.join(out, f))).filter(q => placeOf(q) && !ids.has(q.id));
   const stamp = (id, ext) => {
     const file = path.join(out, id + '.' + ext);
     return existsSync(file) ? '/out/' + encodeURIComponent(id) + '.' + ext + '?v=' + Math.floor(statSync(file).mtimeMs) : null;
   };
   return [...base, ...extra].map(recipe => ({
-    recipe, name: PLACES[recipe.place].name, url: stamp(recipe.id, 'mp4'), poster: stamp(recipe.id, 'jpg'),
+    recipe, name: placeOf(recipe).name, url: stamp(recipe.id, 'mp4'), poster: stamp(recipe.id, 'jpg'),
   }));
 }
 
@@ -35,7 +35,7 @@ export function catalog(out, local = false) {
     const file = path.join(out, id + '.json');
     if (!existsSync(file)) continue;
     const recipe = resolve(read(file));
-    const place = PLACES[recipe.place];
+    const place = placeOf(recipe);
     const [width, height] = recipe.size ?? FORMATS[recipe.format];
     const film = {
       id, recipe, name: slide.name, where: place.where, style: STYLE_NAMES[recipe.style],
@@ -49,8 +49,9 @@ export function catalog(out, local = false) {
   films.sort((a, b) => rank(a) - rank(b));
   const places = new Set();
   for (const film of films) {
-    if (places.has(film.recipe.place)) film.version = true;
-    places.add(film.recipe.place);
+    const { place, seed } = film.recipe, where = place === 'endless' ? place + seed : place;
+    if (places.has(where)) film.version = true;
+    places.add(where);
   }
   return local ? films : films.filter(film => !film.version);
 }

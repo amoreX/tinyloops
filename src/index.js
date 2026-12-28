@@ -11,21 +11,27 @@ import islands from './places/islands.js';
 import teacup from './places/teacup.js';
 import seasons from './places/seasons.js';
 import kaiten from './places/kaiten.js';
+import { world } from './endless/index.js';
 import { STYLES } from './core/styles.js';
 import { PALETTES } from './core/palettes.js';
 import { ACTORS } from './core/actor.js';
-import { FORMATS, createEngine } from './core/engine.js';
+import { FORMATS, createEngine, createRenderer } from './core/engine.js';
 import { rng } from './core/math.js';
 
 export const PLACES = Object.fromEntries([falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons, kaiten].map((p) => [p.id, p]));
-export { STYLES, PALETTES, ACTORS, FORMATS };
+export { STYLES, PALETTES, ACTORS, FORMATS, createRenderer };
+
+/** The place a recipe is set in. 'endless' is a new one for every seed. */
+export const placeOf = (recipe) => (recipe.place === 'endless' ? world(recipe.seed ?? 1) : PLACES[recipe.place]);
 
 const oneOf = (what, v, all) => { if (!all.includes(v)) throw new Error(`Unknown ${what} "${v}". Try: ${all.join(', ')}`); return v; };
 const num = (what, v, lo, hi) => { if (typeof v !== 'number' || !(v >= lo && v <= hi)) throw new Error(`${what} must be a number from ${lo} to ${hi}, got ${v}`); return v; };
 
 /** Fill in a place's defaults and reject anything that isn't real. */
 export function resolve(recipe = {}) {
-  const place = PLACES[oneOf('place', recipe.place ?? 'falls', Object.keys(PLACES))];
+  const name = oneOf('place', recipe.place ?? 'falls', [...Object.keys(PLACES), 'endless']);
+  if (name === 'endless' && recipe.seed !== undefined && !Number.isInteger(recipe.seed)) throw new Error(`An endless seed must be a whole number, got ${recipe.seed}`);
+  const place = placeOf({ ...recipe, place: name });
   const q = { seed: 1, fps: 30, crew: 1, ...place.defaults, ...Object.fromEntries(Object.entries(recipe).filter(([, v]) => v !== undefined)), place: place.id };
   oneOf('style', q.style, Object.keys(STYLES)); oneOf('palette', q.palette, Object.keys(PALETTES)); if (!q.size) oneOf('format', q.format, Object.keys(FORMATS));
   [].concat(q.actor).forEach((a) => oneOf('actor', a, ACTORS));
@@ -35,7 +41,7 @@ export function resolve(recipe = {}) {
 }
 
 /** Browser: draw a loop into a canvas. `loop.draw(u)` takes loop time 0..1. */
-export function createLoop(canvas, recipe) { const q = resolve(recipe); return createEngine(canvas, q, PLACES[q.place]); }
+export function createLoop(canvas, recipe, shared) { const q = resolve(recipe); return createEngine(canvas, q, placeOf(q), shared); }
 
 /** A random but valid recipe. */
 export function randomRecipe(seed) {

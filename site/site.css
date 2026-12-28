@@ -49,9 +49,10 @@ a { text-decoration: none; }
   position: relative; overflow: hidden; border-radius: var(--radius);
   background: #eeece6; display: grid; place-items: center; color: var(--muted);
 }
-.frame img, .frame video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame img, .frame video, .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .frame video { object-fit: cover; }
-.frame video:not(.ready) { opacity: 0; }
+.frame :is(video, canvas):not(.ready) { opacity: 0; }
+.frame canvas { transition: opacity .3s; }
 .caption { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 11px; }
 .caption strong { font-size: clamp(1rem, 1.23vw, 1.375rem); line-height: 1.2; letter-spacing: -.035em; }
 .caption span { color: var(--muted); font-size: clamp(.875rem, 1vw, 1.0625rem); letter-spacing: -.012em; }
