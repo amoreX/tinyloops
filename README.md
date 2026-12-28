@@ -2,6 +2,8 @@
 
 Seamless little 3D loops, generated from a recipe. Twelve places, twelve styles, any combination.
 
+Watch and play with them at **[tinyloops-omega.vercel.app](https://tinyloops-omega.vercel.app)**.
+
 ## Make your own with an agent
 
 Give this to any coding agent, with an idea at the end:
@@ -42,6 +44,11 @@ The studio and render APIs are local only. Both commands reuse previews in
 For absolute Open Graph links, run `npm run site -- --url https://example.com`
 with your public site origin. Without `--url`, the build omits the Open Graph
 page and image URLs.
+
+To publish the live site again:
+
+    npm run site -- --url https://tinyloops-omega.vercel.app/
+    vercel deploy --cwd dist --prod
 
 ## Playing with a scene
 
