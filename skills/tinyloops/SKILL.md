@@ -48,7 +48,7 @@ node bin/tinyloops.mjs render --place reef --style riso --palette neon --actor c
 | `--seconds --fps` | 2 to 60, 10 to 60 |
 | `--zoom --sway --orbit --light --glow --cell` | camera, brightness, bloom, pixel size. `--orbit` must be a whole number or the loop jumps |
 
-`still` takes the same options, makes one sheet of frames in seconds, and is how you check anything before rendering.
+`still` takes the same options, makes one sheet of frames in seconds, and is how you check anything before rendering. Frames are 480 pixels wide; for faces and small details use two frames at `--width 800`.
 
 ## Build a new place
 
@@ -62,6 +62,7 @@ A place is one file in `src/places/`. Two edits in `src/index.js` register it: a
 - Travelling things: `fract(u * N + phase)`, N whole, faded or hidden where they wrap.
 - One-off moments: `pulse(u, at, attack, decay)` rises just before `at` and dies away, wrapping correctly.
 - Never use `Date`, `Math.random()` or values carried over from the previous frame. For randomness use `k.r()` inside `build`, not inside `update`.
+- To swap a costume or prop, do it while it is hidden (in a tunnel, behind a curtain), and swap it back before the loop ends.
 - The state at `u = 0.999` must meet the state at `u = 0`. A character that walks off has to come back, or go round.
 
 ### A complete example
@@ -84,7 +85,7 @@ export default {
 
     // a floating island with its top at y = 0
     k.cyl(5, 4.9, 0.4, k.mat('ground'), [0, -0.2, 0], { seg: 40 });
-    k.lathe([[4.9, 0], [4.2, -0.9], [2.4, -2], [0, -3]], k.mat('stone'), [0, -0.4, 0], { seg: 12 });
+    k.lathe([[0, -3], [2.4, -2], [4.2, -0.9], [4.9, 0]], k.mat('stone'), [0, -0.4, 0], { seg: 12 });
     for (const [x, z, s] of [[-2.6, -3.2, 1.5], [-0.6, -4.1, 1.9], [2.2, -3.5, 1.4], [3.9, -1.8, 1]]) k.pine([x, 0, z], s);
     for (let i = 0; i < 40; i++) { const a = r() * TAU, d = r.range(3.8, 4.7); k.cone(0.06, 0.3, k.mat('leaf'), [Math.cos(a) * d, 0.14, Math.sin(a) * d], { seg: 4 }); }
 
@@ -130,11 +131,11 @@ Units: a character is about 1 tall. `y` is up, `+z` is towards the camera. Posit
 
 | Call | Makes |
 | --- | --- |
-| `k.sky({ top, bottom, stars, sun: [x, y, radius], sunColor, bands })` | the background. `stars` 0 to 1; sun x, y from -1 to 1 |
+| `k.sky({ top, bottom, stars, sun: [x, y, radius], sunColor, bands })` | the background. `stars` 0 to 1; sun x, y from -1 to 1; a sun radius of 0.5 is half the width of a square frame |
 | `k.mat(color, { glow, flat, double, opacity })` | a normal surface. `flat: false` for smooth shading |
 | `k.lit(color, 1.6)` | something that shines; above 1 it blooms |
 | `k.box(w, h, d, mat, p, o)` `k.ball(r, mat, p, o)` `k.cyl(top, bottom, h, mat, p, o)` `k.cone(r, h, mat, p, o)` | solids, centred on `p` |
-| `k.lathe([[radius, y], …], mat, p, o)` | anything round: vases, islands, domes |
+| `k.lathe([[radius, y], …], mat, p, o)` | anything round: vases, islands, domes. **List points from the bottom up** for an outside wall, and from the rim inwards for a top surface. In the wrong order it is inside out: you see through it to the far wall |
 | `k.tube([[x, y, z], …], r, mat, { closed })` | ropes, pipes, rails |
 | `k.rock(r, mat, p, o)` `k.pine(p, size)` `k.tree(p, size)` `k.house(p, size, wall, roof, { rot })` `k.mushroom(p, size, color)` `k.cloud(p, size)` | ready-made props |
 | `k.terrain(w, d, sx, sz, (x, z) => height, mat, p)` | ground with hills |
@@ -146,7 +147,7 @@ Units: a character is about 1 tall. `y` is up, `+z` is towards the camera. Posit
 
 `o` is `{ parent, rot: [x, y, z], s: scale or [x, y, z], seg, cast }`. Anything else in three.js is there as `k.THREE`, added with `k.mesh(geometry, mat, p, o)`.
 
-**Colours are roles, not hex codes**, so every palette works: `bg bg2 ground ground2 stone leaf leaf2 water foam glow hot wood light body`. Blend two with `k.mixc('stone', 'light', 0.3)`.
+**Colours are roles**, so every palette works: `bg bg2 ground ground2 stone leaf leaf2 water foam glow hot wood light body`. Blend two with `k.mixc('stone', 'light', 0.3)`. Use a hex code only for the few things that must never change, such as black eyes, skin or seaweed: `k.mat('#1f2a2a')`.
 
 ### What it returns
 
@@ -155,19 +156,56 @@ Units: a character is about 1 tall. `y` is up, `+z` is towards the camera. Posit
 | `frame` | `{ center, w, h }`: the box the camera must fit. Add `story`, `portrait`, `square` or `wide` with their own `{ center, w, h }` when a shape needs a different crop |
 | `view` | `{ el, az, fov }`: camera height and side angle in degrees; keep `fov` 18 to 24 for the miniature look |
 | `sway` | degrees the camera drifts each way, 0 to 14 |
-| `story(u, i)` | `{ p, face, scale, hide, pose }` for the main character. It turns to face its direction of travel unless `face` (radians, 0 = the camera) is given. Leave `story` out and place characters with `k.extra` if they ride something |
+| `story(u, i)` | `{ p, face, scale, hide, pose }` for the main character. It turns to face its direction of travel unless `face` (radians, 0 = the camera) is given. Leave `story` out if characters ride something (see below) |
 | `actorScale` | size of the main character |
 | `shadow` | half-width of the lit area; a little more than the scene's radius |
 | `keyAt` | position of the main light |
 | `update(u)` | moves everything else |
 
+### Characters
+
 Poses: `walk` (turns; use `u * whole number`), `sit`, `arms`, `squash`, `inflate` (0 to 1), `roll`, `pitch` (radians), `bob`, `wave` (turns), `blink`.
+
+A full `squash` makes a character 35% shorter and wider; a negative one stretches it. To fit under something low, scale its group down as well.
+
+Size, before scaling: feet at y = 0, facing +z, body 0.33 in radius, top of the head at 1.02 (cat ears 1.14), eyes at y 0.72, z 0.29.
+
+When a character rides something, leave `story` out and hang it from the thing that moves. You then have to scale, turn and blink it yourself, and read `--actor` and `--crew` from the recipe:
+
+```js
+// in build: a turntable with a rider for each crew member, each in a hat
+const table = k.group([0, 0.3, 0]), kinds = [].concat(k.recipe.actor), crew = k.recipe.crew;
+k.cyl(3, 3, 0.3, k.mat('wood'), [0, -0.15, 0], { parent: table, seg: 40 });
+const riders = Array.from({ length: crew }, (_, i) => {
+  const a = k.extra(kinds[i % kinds.length]), t = (TAU * i) / crew;
+  table.add(a.group);
+  a.group.position.set(Math.sin(t) * 2.2, 0, Math.cos(t) * 2.2);
+  a.group.rotation.y = t;                 // look outwards
+  a.group.scale.setScalar(1.4);
+  k.cone(0.24, 0.4, k.mat('hot'), [0, 1.18, 0], { parent: a.body });   // .body squashes and tilts, so hats stay on
+  return a;
+});
+// in update: one turn per loop, bouncing six times
+table.rotation.y = TAU * u;
+riders.forEach((a, i) => a.pose({ squash: 0.3 * Math.sin(TAU * (u * 6 + i / crew)), arms: 0.5, blink: fract(u * 3 + i * 0.3) < 0.04 }));
+```
+
+### Music and sounds
 
 `music.mode`: major minor dorian phrygian lydian mixolydian. `music.lead`: glass musicbox pluck chip square accordion music. `music.root`: a MIDI note, 50 to 64.
 
-`beats` are sounds pinned to moments, `[u, name]`: splash plunge drip puff pop boing whoosh thud bell ding chest oar whale spout whistle shake door step umbrella land hop rocket tumble owl bubble cannon rumble clank ratchet slide patter stir bird cricket rustle sleigh. Add 2 to 6 for another pitch (`hop2`). Use three to six, each on something you can see happen, and don't repeat one unchanged.
+`beats` are sounds pinned to moments, `[u, name]`:
 
-For richer examples read `src/places/islands.js` (a crew leaping) or `src/places/snowglobe.js` (characters riding a train).
+- Water: `splash`, `plunge` (deep, with bubbles), `drip`, `bubble`, `oar` (soft stroke), `spout` (long spray)
+- Movement: `hop` (rising blip), `land` (soft bump), `boing` (spring), `whoosh`, `slide` (falling whistle), `tumble` (three knocks), `step` (four footsteps), `patter` (nine quick taps), `rocket`
+- Hits: `pop`, `thud`, `cannon`, `rumble`, `door` (low knock), `clank` (metal ring), `ratchet` (clicks), `stir` (teaspoon on china)
+- Bells: `bell` (one note), `ding` (two high notes), `chest` (rising flourish), `sleigh`
+- Air and cloth: `puff` (steam and a chime), `umbrella` (cloth flap), `rustle` (leaves), `shake` (maraca), `whistle` (train)
+- Animals: `bird`, `cricket`, `owl`, `whale`
+
+Add 2 to 6 for another pitch (`hop2`). Use three to six, each on something you can see happen, and don't repeat one unchanged.
+
+For a richer example read `src/places/islands.js` (a crew leaping between islands). The other places also use `parts` and `k.live`; those only serve the interactive website and you can ignore them.
 
 ### What makes a good one
 
@@ -186,12 +224,14 @@ For richer examples read `src/places/islands.js` (a crew leaping) or `src/places
    Is the character big enough to follow? Is anything cropped, floating, buried or passing through something? Is the subject brighter than its background? Fix and repeat; expect three or four rounds.
 2. **Check the seam**: `--at 0.98,0.99,0,0.01`. Neighbouring frames should differ by the same small amount all the way across.
 3. **Try two or three styles.** `pixel`, `onebit`, `lcd` and `led` need bold shapes; `etch`, `riso`, `papercut` and `mini` keep more detail. Set the best as the default.
-4. **Render, then look at the real file**:
+4. **Check the other shapes**: one still each with `--format wide` and `--format story`. If something is cropped, give `frame` its own `wide` or `story`.
+5. **Render, then look at the real file**:
    ```sh
    node bin/tinyloops.mjs render --place campfire --id my-campfire
    ffprobe -v error -show_entries stream=codec_type,width,height,duration -of csv=p=0 out/my-campfire.mp4
-   ffmpeg -v error -y -i out/my-campfire.mp4 -vf "fps=1,scale=320:-1,tile=4x2" -frames:v 1 check.png
+   ffmpeg -v error -y -i out/my-campfire.mp4 -vf "fps=1,scale=320:-1,tile=4x3" -frames:v 1 check.png
    ```
+   That sheet holds one frame a second for 12 seconds; use a bigger `tile` for a longer film.
    There should be a video and an audio stream of the same length.
 
 Any `page:` line printed while making stills or rendering is an error in the scene. Fix it even if a picture came out.

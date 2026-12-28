@@ -35,7 +35,7 @@ else { console.log(`tinyloops: seamless diorama videos from a recipe
   render  --place reef --style riso --palette dune --actor cat --seed 7   one mp4 into out/
   batch   recipes/gallery.json [--only id,id]                             every recipe in a file
   random  --count 10 [--seed 42] [--style pixel]                          surprise me
-  still   --place reef --at 0,0.5 --out still.png                         frames only, instantly
+  still   --place reef --at 0,0.5 --width 480 --out still.png             frames only, instantly
   gallery [--port 4848] [--open]                                          interactive slides
   list                                                                    every option
 

@@ -28,6 +28,8 @@ export function makeActor(kit, kind, color) {
 
   return {
     group: root,
+    /** squashes and tilts with the pose: hang hats and costumes here */
+    body,
     /** walk: phase in turns; sit/arms/inflate/squash 0..1; roll,pitch radians; blink bool */
     posed: {},
     pose(o = {}) { this.posed = o; this.set(o); },
