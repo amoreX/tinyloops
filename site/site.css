@@ -31,6 +31,7 @@ a { text-decoration: none; }
 .love span { white-space: nowrap; }
 .love img { margin-left: .15em; vertical-align: -.08em; }
 .copy { margin-left: auto; min-width: 5.2em; text-align: right; white-space: nowrap; }
+.github { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -11px 0 calc(8px - clamp(22px, 2vw, 36px)); }
 .playback::before { content: ""; width: 4px; height: 13px; border-inline: 4px solid; }
 .playback.paused::before { width: 0; border: solid transparent; border-width: 7px 0 7px 12px; border-left-color: currentColor; height: 0; }
 .message { text-align: center; padding: 16vh 0; color: var(--muted); }
@@ -72,14 +73,15 @@ a { text-decoration: none; }
   #films { --columns: 2; }
   .mast { min-height: 0; padding: 17px 0 13px; gap: 12px; }
   .brand { width: 137px; }
+  .github { margin-left: -8px; }
   .entry { padding-bottom: 24px; }
 }
 @media (max-width: 560px) {
   .love { font-size: .8125rem; line-height: 1.3; }
   .love img { width: 19px; height: 12px; }
 }
-@media (max-width: 355px) {
-  #films { --columns: 1; }
+@media (max-width: 440px) {
   .mast { flex-wrap: wrap; row-gap: 0; }
   .love { order: 1; width: 100%; margin-top: -4px; }
 }
+@media (max-width: 355px) { #films { --columns: 1; } }
