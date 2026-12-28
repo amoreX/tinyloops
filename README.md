@@ -2,7 +2,7 @@
 
 Seamless little 3D loops, generated from a recipe. Thirteen places made by hand, fifteen styles, and a generator that never stops making new ones.
 
-Watch and play with them at **[tinyloops-omega.vercel.app](https://tinyloops-omega.vercel.app)**.
+Watch and play with them at **[yourtinyloops.vercel.app](https://yourtinyloops.vercel.app)**.
 
 ## Make your own with an agent
 
@@ -59,7 +59,7 @@ page and image URLs.
 
 To publish the live site again:
 
-    npm run site -- --url https://tinyloops-omega.vercel.app/
+    npm run site -- --url https://yourtinyloops.vercel.app/
     vercel deploy --cwd dist --prod
 
 ## Playing with a scene
