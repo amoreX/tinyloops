@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tinyloops · Interactive film library</title>
+  <meta name="description" content="Browse looping diorama films by style. Open a film to play with its 3D scene, listen or download the video.">
+  <meta property="og:title" content="tinyloops · Interactive film library">
+  <meta property="og:description" content="A library of looping dioramas you can play with. Shake a snow globe, spin a planet or erupt a volcano.">
+  <meta property="og:type" content="website">
+  <!-- Open Graph URLs -->
+  <link rel="icon" href="/site/icon.svg">
+  <link rel="stylesheet" href="/site/site.css">
+  <script type="module" src="/site/library.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <h1><img class="brand" src="/site/wordmark.svg" width="211" height="48" alt="tinyloops"></h1>
+    <p class="love">made with love</p>
+    <button class="copy" id="copy" type="button" aria-live="polite">Copy skill</button>
+  </header>
+  <main>
+    <p id="message" class="message" role="status">Loading films…</p>
+    <div id="films" aria-label="Film library" role="list"></div>
+  </main>
+</body>
+</html>

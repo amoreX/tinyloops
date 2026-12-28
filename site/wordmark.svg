@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 211 48" fill="#201f1c">
+  <title>tinyloops</title>
+  <path d="M5 5h9v7h6v7h-6v9q0 4 6 3v7Q5 41 5 29V19H1v-7h4zM23 12h9v26h-9z"/>
+  <circle cx="27.5" cy="5" r="5"/>
+  <path d="M36 12h9v3q3-4 8-4 10 0 10 11v16h-9V23q0-4-4-4-5 0-5 6v13h-9zM63 12h10l5 16 5-16h10L82 40q-3 9-15 7v-7q6 1 7-3zM95 1h9v37h-9z"/>
+  <path d="M132 25C126 17 124 15.3 120 15.3a9.7 9.7 0 1 0 0 19.4c9.3 0 15-19.4 24-19.4a9.7 9.7 0 1 1 0 19.4c-4 0-6-1.7-12-9.7Z" fill="none" stroke="#201f1c" stroke-width="8.5"/>
+  <path fill-rule="evenodd" d="M160 12h9v3c5-7 19-5 19 10 0 14-13 17-19 11v11h-9zm9 13a5.1 6 0 1 0 10.2 0 5.1 6 0 1 0-10.2 0"/>
+  <path transform="translate(3)" d="M206 14l-3 6c-3-2-8-3-8-1 0 3 12 1 12 11 0 9-12 12-20 6l3-6c3 2 9 3 9 1 0-3-12-2-12-11 0-8 10-12 19-6z"/>
+</svg>

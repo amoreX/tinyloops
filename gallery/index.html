@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remix studio · tinyloops</title>
+<meta name="description" content="Change the style, palette, characters and shape of a tinyloops scene and save it as a video locally.">
+<meta property="og:title" content="Remix studio · tinyloops">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Remix a tinyloops scene and save it as a video locally.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 29V14a10 10 0 0 1 20 0v15l-5-3-5 3-5-3z' fill='%23f4efdc' stroke='%23181420' stroke-width='2'/><circle cx='13' cy='14' r='2'/><circle cx='20' cy='14' r='2'/></svg>">
+<link rel="stylesheet" href="/gallery/site.css">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<main id="deck">
+  <section id="stage" aria-label="Scene">
+    <div id="mount"></div>
+    <p id="hint">Drag to look around.</p>
+    <p id="toast" role="status"></p>
+  </section>
+
+  <aside id="panel">
+    <header>
+      <p id="count"></p>
+      <h1 id="name"></h1>
+      <p id="story"></p>
+      <ul id="tries" aria-label="Things to try"></ul>
+    </header>
+    <fieldset><legend>Style</legend><div id="styles" class="chips"></div></fieldset>
+    <fieldset><legend>Palette</legend><div id="palettes" class="dots"></div></fieldset>
+    <fieldset><legend>Who</legend><div id="actors" class="chips"></div></fieldset>
+    <div class="row">
+      <fieldset><legend>Shape</legend><div id="formats" class="shapes"></div></fieldset>
+      <fieldset id="crewbox"><legend>How many</legend><div class="step"><button id="less" aria-label="Fewer characters">−</button><output id="crew"></output><button id="more" aria-label="More characters">+</button></div></fieldset>
+    </div>
+    <div class="actions">
+      <button id="mix">Surprise me</button>
+      <button id="reset">Put it back</button>
+      <button id="watch">Watch the video</button>
+      <button id="save">Save as video</button>
+    </div>
+  </aside>
+
+  <nav id="bar" aria-label="Playback and films">
+    <div id="transport">
+      <button id="play" aria-label="Pause"></button>
+      <div id="track"><div id="beats"></div><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position in the loop"></div>
+      <button id="sound" aria-pressed="false">Sound off</button>
+      <button id="all" aria-expanded="false">All films</button>
+    </div>
+    <div id="reel"><button id="prev" aria-label="Previous film">←</button><ol id="strip"></ol><button id="next" aria-label="Next film">→</button></div>
+  </nav>
+</main>
+<section id="wall" hidden aria-label="All films"><button id="shut">Close</button><ol id="grid"></ol></section>
+<script type="module" src="/gallery/site.js"></script>
+</body>
+</html>

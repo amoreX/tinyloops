@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive film · tinyloops</title>
+  <meta name="description" content="Play with a looping 3D diorama, listen, go full screen or download the MP4.">
+  <meta property="og:title" content="Interactive film · tinyloops">
+  <meta property="og:description" content="Play with a looping 3D diorama, listen, go full screen or download the MP4.">
+  <meta property="og:type" content="video.other">
+  <!-- Open Graph URLs -->
+  <link rel="icon" href="/site/icon.svg">
+  <link rel="stylesheet" href="/site/site.css">
+  <link rel="stylesheet" href="/site/film.css">
+  <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+  <script type="module" src="/site/film.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <h1><a href="/" id="name" title="Back to the library"></a></h1>
+    <nav aria-label="Films" hidden id="browse">
+      <a id="prev" aria-label="Previous film" rel="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></a>
+      <a id="next" aria-label="Next film" rel="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <p id="message" class="message" role="status">Loading film…</p>
+    <article id="film" hidden>
+      <div class="player">
+        <div id="stage">
+          <img id="poster" alt="">
+          <canvas id="scene" tabindex="0" role="application" aria-describedby="keys" hidden></canvas>
+          <i id="cursor" hidden></i>
+          <video id="video" playsinline muted loop preload="none" hidden></video>
+        </div>
+        <div id="controls">
+          <button class="playback" id="play" disabled aria-label="Play"></button>
+          <input type="range" id="time" aria-label="Film position" min="0" max="1" step="0.001" value="0" disabled>
+          <button id="sound" class="icon" aria-pressed="true" aria-label="Sound" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+          <button id="full" class="icon" aria-label="Full screen" title="Full screen" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg></button>
+        </div>
+      </div>
+      <div class="about">
+        <p id="status" class="loading" role="status">Loading scene…</p>
+        <section id="tasks" hidden>
+          <h2>Things to try</h2>
+          <ul id="tries"></ul>
+          <p id="done" role="status" class="sr"></p>
+        </section>
+        <section id="editor" aria-label="Edit film" hidden></section>
+        <div class="actions">
+          <button id="edit" aria-expanded="false" aria-controls="editor" hidden>Edit</button>
+          <button id="save" hidden>Save</button>
+          <a id="download" class="link" download>Download MP4</a>
+          <button id="undo" class="icon" aria-label="Reset" title="Reset" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5v5h5"/><path d="M5 10a7.7 7.7 0 1 1-.6 4.5"/></svg></button>
+        </div>
+        <p id="keys">Use arrows to move. Press Space to tap or hold it to drag. Shift moves faster. Use WASD to rotate, + and − to zoom, and 0 to reset.</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

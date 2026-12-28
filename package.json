@@ -1,0 +1,22 @@
+{
+  "name": "tinyloops",
+  "version": "0.1.0",
+  "description": "Seamless little diorama videos, generated from a recipe.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "tinyloops": "bin/tinyloops.mjs"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "gallery": "node bin/tinyloops.mjs gallery",
+    "site": "node bin/site.mjs",
+    "render": "node bin/tinyloops.mjs batch recipes/gallery.json"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}

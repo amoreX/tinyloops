@@ -1,0 +1,80 @@
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { catalog } from '../src/catalog.js';
+import { audio, current, preview } from '../src/media.js';
+
+const { values: { url } } = parseArgs({ options: { url: { type: 'string' } } });
+const site = url === undefined ? null : new URL(url);
+if (site && (!['https:', 'http:'].includes(site.protocol) || site.href !== site.origin + '/')) {
+  throw new Error('--url must be an HTTP or HTTPS site origin without a path, credentials, query or fragment');
+}
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const out = path.join(root, 'out'), dist = path.join(root, 'dist');
+const films = catalog(out);
+const manifest = path.join(dist, 'films.json');
+const previous = existsSync(manifest) ? readFileSync(manifest, 'utf8') : '[]';
+
+function copy(src, dest = src) {
+  const from = path.join(root, src), to = path.join(dist, dest);
+  if (current(from, to)) return;
+  mkdirSync(path.dirname(to), { recursive: true });
+  copyFileSync(from, to);
+}
+
+// A change of public origin only changes the HTML, even when the source is unchanged.
+function page(src) {
+  const dest = path.relative('site', src);
+  const target = path.join(dist, dest);
+  const tags = [];
+  if (site) {
+    const route = dest.replace(/index\.html$/, '');
+    tags.push(`<meta property="og:url" content="${new URL(route, site)}">`);
+    if (films.some(f => f.id === '03-snowed-in' && f.poster)) {
+      tags.push(`<meta property="og:image" content="${new URL('/out/03-snowed-in.jpg', site)}">`);
+      if (!route) tags.push('<meta property="og:image:alt" content="Tutuchino Nevichino, a miniature railway in a snow globe">');
+    }
+  }
+  const html = readFileSync(path.join(root, src), 'utf8')
+    .replace('  <!-- Open Graph URLs -->\n', tags.map(tag => '  ' + tag + '\n').join(''));
+  if (existsSync(target) && readFileSync(target, 'utf8') === html) return;
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, html);
+}
+
+for (const file of readdirSync(path.join(root, 'site'), { recursive: true, withFileTypes: true })) {
+  if (!file.isFile()) continue;
+  const src = path.relative(root, path.join(file.parentPath, file.name));
+  if (file.name === 'edit.js') continue; // saving a changed film needs the local server
+  if (src.endsWith('.html')) page(src);
+  else copy(src);
+}
+for (const file of ['index.js', 'live.js', 'play/index.js', 'play/sfx.js']) copy('src/' + file);
+for (const dir of ['src/core', 'src/places']) {
+  for (const file of readdirSync(path.join(root, dir))) {
+    if (file.endsWith('.js') && file !== 'audio.js') copy(dir + '/' + file);
+  }
+}
+for (const file of ['three.module.js', 'three.core.js']) copy('node_modules/three/build/' + file, 'vendor/' + file);
+copy('node_modules/three/LICENSE', 'vendor/LICENSE');
+
+for (const { id, poster } of films) {
+  copy('out/' + id + '.mp4');
+  if (poster) copy('out/' + id + '.jpg');
+  await preview(out, dist, id);
+  await audio(out, dist, id);
+}
+
+// Remove only obsolete assets that belonged to the previous build.
+for (const { id } of JSON.parse(previous)) {
+  if (!/^[\w-]+$/.test(id) || films.some(f => f.id === id)) continue;
+  for (const name of ['out/' + id + '.mp4', 'out/' + id + '.jpg', 'previews/' + id + '.mp4', 'sound/' + id + '.m4a']) {
+    const file = path.join(dist, name);
+    if (existsSync(file)) unlinkSync(file);
+  }
+}
+const json = JSON.stringify(films, null, 2) + '\n';
+if (previous !== json) writeFileSync(manifest, json);
+console.log('Built ' + films.length + ' films in dist/');

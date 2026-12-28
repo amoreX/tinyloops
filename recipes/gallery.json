@@ -1,0 +1,20 @@
+[
+  { "id": "01-glowcap-falls", "place": "falls" },
+  { "id": "02-last-light", "place": "lighthouse" },
+  { "id": "03-snowed-in", "place": "snowglobe" },
+  { "id": "04-walk-up", "place": "walkup" },
+  { "id": "05-small-world", "place": "planet" },
+  { "id": "06-the-long-way-round", "place": "caravan" },
+  { "id": "07-sunk-cost", "place": "reef" },
+  { "id": "08-hot-lap", "place": "volcano" },
+  { "id": "09-perpetual-motion", "place": "clockwork" },
+  { "id": "10-hop-skip", "place": "islands" },
+  { "id": "11-elevenses", "place": "teacup" },
+  { "id": "12-one-good-tree", "place": "seasons" },
+  { "id": "13-remix-paper-planet", "place": "planet", "style": "papercut", "palette": "meadow", "actor": "frog", "format": "square", "seed": 7, "crew": 2 },
+  { "id": "14-remix-stitched-lighthouse", "place": "lighthouse", "style": "stitch", "palette": "alpine", "actor": "cat", "format": "square", "seed": 3 },
+  { "id": "15-remix-ink-hotel", "place": "walkup", "style": "onebit", "palette": "tide", "actor": "robot", "format": "story", "seed": 5, "crew": 2 },
+  { "id": "16-remix-field-notes-reef", "place": "reef", "style": "etch", "palette": "orchard", "actor": "cat", "format": "portrait", "seed": 11 },
+  { "id": "17-remix-midnight-globe", "place": "snowglobe", "style": "pixel", "palette": "tide", "actor": "ghost", "format": "square", "seed": 2 },
+  { "id": "18-remix-toy-volcano", "place": "volcano", "style": "mini", "palette": "dune", "actor": "duck", "format": "wide", "seed": 9 }
+]
