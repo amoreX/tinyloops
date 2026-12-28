@@ -40,9 +40,9 @@ node bin/tinyloops.mjs render --place reef --style riso --palette neon --actor c
 | Option | Values |
 | --- | --- |
 | `--place` | falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons, kaiten (a sushi belt), endless (a new world for every seed) |
-| `--style` | pixel, onebit, riso, ascii, crt, etch, mini, lcd, blueprint, stitch, papercut, led |
-| `--palette` | grotto, tide, alpine, neon, meadow, dune, trench, ember, steel, picnic, parlour, orchard, dotmatrix, bubblegum |
-| `--actor` | ghost, cat, frog, robot, duck, astronaut, sprout, imp (comma-separate for a mixed crew) |
+| `--style` | pixel, onebit, riso, ascii, crt, etch, mini, lcd, blueprint, stitch, papercut, led, comic, chalk, thermal |
+| `--palette` | grotto, tide, alpine, neon, meadow, dune, trench, ember, steel, picnic, parlour, orchard, dotmatrix, bubblegum, sakura, citrus, popsicle, royal |
+| `--actor` | ghost, cat, frog, robot, duck, astronaut, sprout, imp, bunny, penguin, panda, pumpkin (comma-separate for a mixed crew) |
 | `--format` | story 1080×1920, portrait 1080×1350, square 1080×1080, wide 1920×1080 |
 | `--crew` | 1 to 8 characters, spread evenly through the story |
 | `--seed` | any number; rearranges scenery and melody |

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catalog } from '../src/catalog.js';
 import { audio, current, preview } from '../src/media.js';
+import { forWeb } from '../src/server.js';
 
 const { values: { url } } = parseArgs({ options: { url: { type: 'string' } } });
 const site = url === undefined ? null : new URL(url);
@@ -19,6 +20,13 @@ const previous = existsSync(manifest) ? readFileSync(manifest, 'utf8') : '[]';
 
 function copy(src, dest = src) {
   const from = path.join(root, src), to = path.join(dist, dest);
+  if (src.startsWith('src/')) {
+    const code = forWeb(readFileSync(from, 'utf8'));
+    if (existsSync(to) && readFileSync(to, 'utf8') === code) return;
+    mkdirSync(path.dirname(to), { recursive: true });
+    writeFileSync(to, code);
+    return;
+  }
   if (current(from, to)) return;
   mkdirSync(path.dirname(to), { recursive: true });
   copyFileSync(from, to);

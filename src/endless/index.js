@@ -1,5 +1,5 @@
 import { rng } from '../core/math.js';
-import { ACTORS } from '../core/actor.js';
+import { ACTORS } from '../core/lists.js';
 import { AIR, PROPS } from './air.js';
 import { GROUNDS } from './grounds.js';
 import { LANDMARKS } from './landmarks.js';
@@ -7,8 +7,8 @@ import { STORIES } from './stories.js';
 
 /*
  * World number n, for any n. Every part is dealt from its own deck in a fixed order, so the same
- * landmark can't come back for 24 worlds, the same ground for 17, or the same story for 13. Those
- * counts (and 11 kinds of air) share no factors, so a combination first repeats after 58,344 worlds.
+ * landmark can't come back for 36 worlds, the same ground for 25, or the same story for 19. Those
+ * counts (and 13 kinds of air) share no factors, so a combination first repeats after 222,300 worlds.
  */
 const deal = (cards, n, stride, shift = 0) => cards[(n * stride + shift) % cards.length];
 
@@ -17,6 +17,7 @@ const WHERE = {
   island: 'A floating island', cake: 'On top of a birthday cake', record: 'On a spinning record', book: 'Inside a pop-up book', drum: 'On a very large drum',
   moon: 'A moon nobody else knows about', pizza: 'On a pizza', rink: 'An ice rink', stump: 'On a tree stump', sandbox: 'In a sandbox', bed: 'On an unmade bed',
   pancakes: 'On a stack of pancakes', chess: 'In the middle of a chess game', cloud: 'On a rain cloud', cheese: 'On a wheel of cheese', pan: 'In a frying pan', turtle: 'On the back of a turtle',
+  burger: 'On top of a burger', tophat: 'On a magician’s hat', whale: 'On the back of a whale', lily: 'On a lily pad', keyboard: 'On a giant keyboard', cassette: 'On a mixtape', tv: 'On top of the telly', jelly: 'On a plate of jelly',
 };
 const NAMES = {
   ferris: ['Here We Go Again', 'Emotional Rollercoaster', 'Full Circle Moment', 'What Goes Around'], rocket: ['To the Moon', 'Houston, We Have a Vibe', 'Send Tweet', 'Not Rocket Science'],
@@ -31,8 +32,14 @@ const NAMES = {
   egg: ['World Record Egg', 'Which Came First', 'Egg-istential Crisis', 'Good Egg'], robot: ['Beep Boop', 'I Am Not a Robot', 'Error 404', 'Have You Tried Turning It Off'],
   washer: ['Money Laundering', 'Where Is My Other Sock', 'Laundry Day Fit', 'Rinse and Repeat'], dino: ['Before It Was Cool', 'Rawr Means Hello', 'Extinct Behaviour', 'OK Boomer'],
   octopus: ['Eight Arms, No Help', 'Release the Kraken', 'Touchy Feely', 'Ink Outside the Box'], luckycat: ['Manifesting', 'Lucky Girl Syndrome', 'Wave Check', 'Stonks'],
+  toaster: ['Bread Winner', 'You’re Toast', 'Let’s Get This Bread', 'Pop Up Ad'], rubberduck: ['What the Duck', 'Debugging', 'Quack Attack', 'Duck Around and Find Out'],
+  lavalamp: ['Slow and Lowkey', 'Blob Era', 'Hot Mess', 'Mood Lighting'], gumball: ['Bubble Trouble', 'Chew on That', 'Loot Box', 'Random Drop'],
+  moai: ['Bruh', 'Stone Cold Stare', 'Zero Emotion', 'Rock and a Hard Face'], rubik: ['Big Brain Time', 'Skill Issue', 'It’s Complicated', 'Peeled the Stickers Off'],
+  sunflower: ['Sunny Disposition', 'Golden Hour', 'Touch Some Petals', 'Glow Up'], hourglass: ['Running Out of Time', 'Hourglass Figure', 'Sand Gets Everywhere', 'Deadline Mode'],
+  trophy: ['Participation Award', 'We Did It Joe', 'Winner Winner', 'Peaked in High School'], boombox: ['Drop the Bass', 'Aux Cord Privileges', 'Neighbours Hate This', 'Turn It Up'],
+  snowman: ['Chill Guy', 'Ice in My Veins', 'Snow Way', 'Do You Wanna'], pirateship: ['I’m the Captain Now', 'Ship Happens', 'Motion Sick', 'Yo Ho No'],
 };
-// After four rounds of those, three rounds named for what's going on: 168 films before a name returns.
+// After four rounds of those, three rounds named for what's going on: 252 films before a name returns.
 const ACTS = {
   hurdles: ['Main Character Cardio', 'Leg Day', 'Hot Girl Walk', 'Clearing My Schedule', 'Jumping to Conclusions', 'Personal Best'],
   stones: ['The Floor Is Lava', 'One Step at a Time', 'Do Not Touch Grass', 'Mind the Gap', 'Frogger IRL', 'Skipping Leg Day'],
@@ -47,23 +54,30 @@ const ACTS = {
   cannon: ['Yeet', 'Human Resources', 'Launch Day', 'New Year New Me', 'Fired Up', 'Career Change'],
   snail: ['Slow Burn', 'Monday Commute', 'In My Slow Era', 'Not in a Rush', 'Buffering', 'Snail Mail'],
   wheel: ['The Grind Never Stops', 'Nine to Five', 'Running in Circles', 'Going Places', 'Hamster Mentality', 'Productivity Hack'],
+  jumprope: ['Skipping Work', 'Day Nine of Cardio', 'Ropes Course', 'Know the Ropes', 'Skip Intro', 'Double Dutch'],
+  pogo: ['Hop to It', 'Alternative Transport', 'Bounce House Resident', 'Low Rider', 'Jump Scared', 'Spring Break'],
+  carpet: ['Magic Carpet Rizz', 'Rug Pull', 'Premium Economy', 'A Whole New Mess', 'No Seatbelts', 'Rug Life'],
+  bubble: ['In My Bubble', 'Social Distancing', 'Protect Your Peace', 'Bubble Burst', 'Do Not Pop', 'Personal Space'],
+  halfpipe: ['Kickflip Goes Here', 'How Do You Do Fellow Kids', 'Dad’s Still Got It', 'Pro Skater', 'Clip It', 'Peaks and Valleys'],
+  fishing: ['Gone Fishing', 'Plenty of Fish', 'Catch Feelings', 'Catfished', 'Phishing Attempt', 'Out of Office'],
 };
 function called(n, mark, plot) {
-  const round = Math.floor(n / 24) % 7;
-  return round < 4 ? NAMES[mark][round] : ACTS[plot][Math.floor(((round - 4) * 24 + (n % 24)) / 13)];
+  const marks = Object.keys(LANDMARKS).length, plots = Object.keys(STORIES).length, round = Math.floor(n / marks) % 7;
+  return round < 4 ? NAMES[mark][round] : ACTS[plot][Math.floor(((round - 4) * marks + (n % marks)) / plots)];
 }
 const WHO = { imp: 'An imp', astronaut: 'An astronaut' };
 const FORMAT = ['square', 'portrait', 'portrait', 'square', 'portrait'];
 // Drawing styles, clearest ones most often, and the colours that suit each.
-const LOOKS = ['pixel', 'papercut', 'etch', 'crt', 'mini', 'riso', 'led', 'papercut', 'onebit', 'mini', 'stitch', 'blueprint', 'papercut', 'ascii', 'mini', 'lcd'];
+const LOOKS = ['pixel', 'papercut', 'comic', 'crt', 'mini', 'riso', 'led', 'papercut', 'chalk', 'mini', 'etch', 'onebit', 'comic', 'stitch', 'mini', 'blueprint', 'papercut', 'thermal', 'pixel', 'mini', 'lcd', 'comic', 'ascii'];
 const SUITS = {
-  pixel: 'tide trench steel bubblegum', onebit: 'alpine tide bubblegum trench meadow', riso: 'steel alpine dune meadow parlour bubblegum tide',
-  ascii: 'bubblegum ember tide', crt: 'bubblegum trench tide steel', etch: 'meadow dune parlour alpine steel orchard tide',
-  mini: 'alpine meadow dune steel parlour bubblegum orchard tide picnic', papercut: 'steel dune alpine bubblegum meadow orchard tide parlour', lcd: 'bubblegum steel alpine tide meadow',
-  blueprint: 'alpine steel orchard dune parlour tide', stitch: 'trench bubblegum dune ember grotto meadow parlour', led: 'ember bubblegum tide steel',
+  pixel: 'tide citrus trench steel royal bubblegum', onebit: 'alpine tide bubblegum trench meadow', riso: 'steel alpine dune meadow parlour bubblegum tide',
+  ascii: 'bubblegum tide royal', crt: 'royal citrus bubblegum trench tide steel', etch: 'sakura meadow dune parlour alpine steel orchard tide',
+  mini: 'alpine meadow dune steel parlour bubblegum orchard tide picnic sakura popsicle citrus royal', papercut: 'sakura popsicle citrus royal steel dune alpine bubblegum meadow orchard tide parlour', lcd: 'bubblegum steel alpine tide meadow',
+  blueprint: 'alpine steel orchard dune parlour tide', stitch: 'popsicle trench bubblegum dune ember grotto meadow parlour', led: 'ember bubblegum tide steel',
+  comic: 'popsicle sakura steel citrus dune bubblegum meadow royal alpine', chalk: 'steel alpine dune popsicle meadow parlour', thermal: 'steel popsicle alpine bubblegum tide',
 };
 function look(n) {
-  const at = (i) => { const style = deal(LOOKS, i, 1), all = SUITS[style].split(' '); return { style, all, k: (i + Math.floor(i / LOOKS.length)) % all.length }; };
+  const at = (i) => { const style = deal(LOOKS, i, 1), all = SUITS[style].split(' '); return { style, all, k: (i % LOOKS.length + Math.floor(i / LOOKS.length)) % all.length }; };
   const { style, all, k } = at(n), before = n ? at(n - 1) : null;
   return { style, palette: before?.all[before.k] === all[k] ? all[(k + 1) % all.length] : all[k] };
 }
@@ -73,14 +87,14 @@ const worlds = new Map();
 export function world(n) {
   if (worlds.has(n)) return worlds.get(n);
   const r = rng(n * 13 + 5);
-  const ground = deal(Object.keys(GROUNDS), n, 5), mark = deal(Object.keys(LANDMARKS), n, 7), plot = deal(Object.keys(STORIES), n, 5);
-  const air = deal(Object.keys(AIR), n, 4), props = deal(Object.keys(PROPS), n, 3), actor = deal(ACTORS, n, 3);
+  const ground = deal(Object.keys(GROUNDS), n, 7), mark = deal(Object.keys(LANDMARKS), n, 7), plot = deal(Object.keys(STORIES), n, 5);
+  const air = deal(Object.keys(AIR), n, 4), props = deal(Object.keys(PROPS), n, 3), actor = deal(ACTORS, n, 5);
   const w = {
     id: 'endless', n, ground, mark, plot, air,
     name: called(n, mark, plot), where: WHERE[ground],
     defaults: {
       ...look(n), format: deal(FORMAT, n, 1), seconds: 8,
-      actor: plot === 'conga' || plot === 'seesaw' ? [0, 1, 2, 3, 4].map((i) => ACTORS[(n * 3 + i * 3) % ACTORS.length]) : actor,
+      actor: plot === 'conga' || plot === 'seesaw' ? [0, 1, 2, 3, 4].map((i) => ACTORS[(n * 5 + i * 5) % ACTORS.length]) : actor,
       crew: { conga: 5, seesaw: 2 }[plot] ?? 1,
     },
     music: { root: 50 + Math.floor(r() * 13), mode: r.pick(['major', 'minor', 'dorian', 'lydian', 'mixolydian']), lead: deal(['glass', 'pluck', 'musicbox', 'chip', 'accordion', 'music', 'square'], n, 3), steps: r.pick([32, 32, 48, 24]), chords: r.pick(CHORDS) },
@@ -116,7 +130,7 @@ function build(k, w, props) {
   const [kind, make] = PROPS[props], flip = r.sign(), bits = [];
   [1.05, 1.165, 1.28, 1.72, 1.88].forEach((at, i) => { const a = Math.PI * (at + r.range(-0.02, 0.02)); bits.push(make(s, [Math.cos(a) * 4.35 * flip, 0, Math.sin(a) * 4.35], i, moves)); });
 
-  const wide = { pan: 2.6, turtle: 2, record: 1.2, pizza: 0.8 }[w.ground] ?? 0, tall = plot.high || w.air === 'rain' || w.mark === 'cone' || w.mark === 'clock' ? 0.7 : 0;
+  const wide = { pan: 2.6, turtle: 2, record: 1.2, pizza: 0.8, whale: 2.4, cassette: 1.6, lily: 1.4, tophat: 1, jelly: 1, burger: 0.4, keyboard: 0.6 }[w.ground] ?? 0, tall = plot.high || w.air === 'rain' || w.mark === 'cone' || w.mark === 'clock' || w.mark === 'pirateship' ? 0.7 : 0;
   const box = (W, H, y) => ({ center: [wide * 0.25, y + tall / 2, 0], w: W + wide, h: H + tall });
   return {
     parts: { mark: mark.toy, things, bits, kind },

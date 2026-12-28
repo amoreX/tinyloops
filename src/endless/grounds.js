@@ -1,4 +1,4 @@
-import { TAU, lerp, smooth } from '../core/math.js';
+import { TAU, fract, lerp, smooth } from '../core/math.js';
 
 // What a world stands on. The top is always y = 0 and about 5 units in radius, so any landmark
 // and any story fits. `s` is the scene helper from index.js. Each may return update(u).
@@ -148,5 +148,66 @@ export const GROUNDS = {
     const legs = [[3.2, 4.4, -0.7], [-3.4, 4.1, -2.4], [3.4, -4.4, 0.7], [-3.6, -4.1, 2.4]].map(([x, z, a]) => { const g = k.group([x, -1.7, z], all); g.rotation.y = a; k.ball(1, skin, [0.9, 0, 0], { parent: g, s: [1.7, 0.28, 0.75] }); return g; });
     k.cone(0.4, 1.2, skin, [-5.7, -1.6, 0], { parent: all, rot: [0, 0, 1.5] });
     return (u) => { legs.forEach((g, i) => { g.rotation.z = 0.32 * Math.sin(TAU * (u * 3 + (i % 2) * 0.5)); }); head.rotation.z = 0.1 * Math.sin(TAU * u * 2); };
+  },
+  burger(s) {
+    const { k, m } = s;
+    k.lathe([[0, -1], [5.1, -1], [5.35, -0.55], [5, -0.08], [4.4, 0], [0, 0]], m(k.mixc('wood', 'glow', 0.5)), [0, 0, 0], { seg: 44 });
+    ring(s, 26, 4.75, (x, z, a, i) => k.ball(0.15, m('light'), [x * (i % 2 ? 1 : 0.94), i % 2 ? -0.02 : 0.03, z * (i % 2 ? 1 : 0.94)], { s: [0.8, 0.4, 1.4], rot: [0, -a, 0], detail: 1 }));
+    ring(s, 22, 5.0, (x, z, a, i) => k.ball(0.85, m(i % 2 ? 'leaf' : 'leaf2'), [x, -1.1 + (i % 3) * 0.06, z], { s: [1, 0.22, 1], detail: 2 }));
+    k.cyl(5.2, 5.2, 0.25, m('hot'), [0, -1.35, 0], { seg: 44 }); k.box(7.6, 0.16, 7.6, m('glow'), [0, -1.55, 0], { rot: [0, 0.5, 0] });
+    k.cyl(5.25, 5.1, 0.8, m('wood', { flat: true }), [0, -2.05, 0], { seg: 26 }); k.lathe([[0, -3.5], [4.4, -3.5], [5.1, -3.1], [5.1, -2.5], [0, -2.5]], m(k.mixc('wood', 'glow', 0.5)), [0, 0, 0], { seg: 44 });
+  },
+  tophat(s) {
+    const { k, m } = s, felt = m('#2a2536');
+    k.lathe([[0, 0], [4.75, 0], [5, -0.15], [4.7, -2.9], [4.75, -3.3], [6.6, -3.35], [6.9, -3.05], [6.7, -3.55], [0, -3.6]], felt, [0, 0, 0], { seg: 48 });
+    k.cyl(4.86, 4.8, 0.9, m('hot'), [0, -2.5, 0], { seg: 48 }); k.box(1, 1.1, 0.3, m('glow'), [1.4, -2.5, 4.65], { rot: [0, 0.3, 0] }); k.box(0.55, 0.6, 0.34, m('hot'), [1.4, -2.5, 4.68], { rot: [0, 0.3, 0] });
+    k.cyl(4.6, 4.6, 0.03, m('#3a3349'), [0, 0, 0], { seg: 44 }); k.cone(0.5, 1.7, m('light'), [-5.2, -2.6, 2.6], { rot: [0.2, 0, 0.5], seg: 5 });
+  },
+  whale(s) {
+    const { k, m } = s, all = k.group(), skin = m('water'), tail = k.group([-5.6, -1.3, 0], all);
+    k.ball(1, skin, [0.3, -2.5, 0], { parent: all, s: [6.6, 2.55, 5.4] }); k.cyl(4.95, 5.2, 0.5, skin, [0, -0.26, 0], { parent: all, seg: 40 }); k.ball(1, m('light'), [0.8, -3.1, 0], { parent: all, s: [6.2, 2.2, 5.0] });
+    for (const z of [-1, 1]) { k.ball(0.32, m('#17131f'), [5.4, -1.6, z * 2.5], { parent: all, s: [0.8, 1.2, 0.8], detail: 2 }); const f = k.ball(1, skin, [1.8, -2.8, z * 5.2], { parent: all, s: [1.1, 0.25, 1.9] }); f.rotation.x = z * 0.4; k.ball(1, skin, [-1.3, 0.35, z * 1.1], { parent: tail, s: [1.1, 0.25, 1.5] }).rotation.y = z * 0.5; }
+    k.cone(1.4, 3, skin, [0.4, 0, 0], { parent: tail, rot: [0, 0, 1.45] });
+    k.mesh(new k.THREE.RingGeometry(6, 7.6, 48), m('foam', { glow: 0.4, double: true, opacity: 0.6 }), [0.3, -3.2, 0], { rot: [-Math.PI / 2, 0, 0] });
+    return (u) => { tail.rotation.z = 0.2 * Math.sin(TAU * u * 2); };
+  },
+  lily(s) {
+    const { k, m } = s, leaf = m('leaf'), vein = m('leaf2');
+    k.cyl(5.1, 4.9, 0.3, leaf, [0, -0.15, 0], { seg: 44 }); k.mesh(new k.THREE.TorusGeometry(5.05, 0.17, 8, 60), vein, [0, 0, 0], { rot: [Math.PI / 2, 0, 0] });
+    ring(s, 11, 2.5, (x, z, a) => k.box(4.7, 0.03, 0.1, vein, [x, 0.0, z], { rot: [0, -a, 0], cast: false }));
+    k.cyl(7.6, 7.6, 0.1, m('water', { glow: 0.2 }), [0, -0.5, 0], { seg: 52, cast: false }); for (let i = 0; i < 3; i++) k.mesh(new k.THREE.TorusGeometry(5.8 + i * 0.6, 0.03, 4, 60), m('foam', { glow: 0.5 }), [0, -0.43, 0], { rot: [Math.PI / 2, 0, 0], cast: false });
+    for (const [a, q] of [[0.75, 1.0], [2.5, 0.75], [4.0, 0.8]]) { const x = Math.cos(a) * 6.5, z = Math.sin(a) * 6.5; k.cyl(q, q, 0.1, leaf, [x, -0.38, z], { seg: 22 }); if (q > 0.76) for (let j = 0; j < 9; j++) k.ball(0.26, m(j % 2 ? 'hot' : 'light'), [x + Math.cos(j * 0.7) * 0.25, 0.0 + (j % 3) * 0.1, z + Math.sin(j * 0.7) * 0.25], { s: [0.6, 1.5, 0.6], rot: [Math.sin(j * 0.7) * 0.7, 0, -Math.cos(j * 0.7) * 0.7], detail: 1 }); }
+  },
+  keyboard(s) {
+    const { k, m, r } = s, keys = [], C = ['light', 'light', 'light', 'stone', 'light', 'hot', 'light', 'glow', 'light', 'water'];
+    k.box(11.6, 1, 10.6, m('stone'), [0, -1.05, 0]); k.box(11.8, 0.3, 10.8, m('#2a2838'), [0, -1.6, 0]);
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) { const wide = j === 5 && i > 1 && i < 5; if (wide && i !== 3) continue; keys.push(k.box(wide ? 4.5 : 1.42, 0.5, 1.5, m(C[(i * 3 + j * 7) % 10]), [-4.65 + i * 1.55, -0.26, -4.1 + j * 1.64])); }
+    const down = Array.from({ length: 14 }, () => [Math.floor(r() * keys.length), r()]);
+    return (u) => { keys.forEach((q) => { q.position.y = -0.26; }); for (const [i, at] of down) { const d = Math.abs(fract(u - at + 0.5) - 0.5); if (d < 0.02) keys[i].position.y = -0.26 - 0.22 * (1 - d / 0.02); } };
+  },
+  cassette(s) {
+    const { k, m } = s, C = m('hot'), reels = [];
+    k.box(13, 1, 8.8, m('#2b2836'), [0, -0.55, 0]); k.box(11.8, 0.06, 7.2, C, [0, -0.04, -0.3]); k.box(11.8, 0.07, 1.1, m('glow'), [0, -0.035, -3]); k.box(11.8, 0.08, 0.4, m('light'), [0, -0.03, 2.3]);
+    k.box(6.8, 0.09, 2.5, m('#1c1926'), [0, -0.02, 0]);
+    for (const x of [-4.4, 4.4]) { const g = k.group([x, 0.03, 0]); k.cyl(1.05, 1.05, 0.09, m('light'), [0, 0, 0], { parent: g, seg: 28 }); k.cyl(0.62, 0.62, 0.1, m('#1c1926'), [0, 0.01, 0], { parent: g, seg: 24 }); for (let i = 0; i < 6; i++) k.box(0.25, 0.12, 0.14, m('light'), [Math.cos(i * TAU / 6) * 0.58, 0.02, Math.sin(i * TAU / 6) * 0.58], { parent: g, rot: [0, -i * TAU / 6, 0] }); reels.push(g); }
+    for (const x of [-6, 6]) for (const z of [-4, 4]) k.cyl(0.2, 0.2, 0.1, m('stone'), [x, -0.03, z], { seg: 8 });
+    k.box(8.2, 0.5, 0.7, m('stone'), [0, -0.5, 4.5]);
+    return (u) => { reels.forEach((g) => { g.rotation.y = -TAU * u * 3; }); };
+  },
+  tv(s) {
+    const { k, m } = s, bars = [], C = ['hot', 'glow', 'leaf2', 'water', 'light', 'leaf'];
+    k.box(10.8, 0.5, 9.6, m('wood'), [0, -0.27, 0]); k.box(10.6, 4.6, 9.2, m('wood'), [0, -2.8, 0]); k.box(8, 3.7, 0.3, m('#17131f'), [-1, -2.75, 4.6]);
+    for (let i = 0; i < 6; i++) bars.push(k.box(1.18, 3.2, 0.2, k.lit(C[i], 1.05), [-4 + i * 1.2, -2.75, 4.75], { cast: false }));
+    for (const y of [-1.7, -2.8]) k.cyl(0.42, 0.42, 0.3, m('glow'), [4.2, y, 4.7], { rot: [Math.PI / 2, 0, 0], seg: 18 }); for (let i = 0; i < 4; i++) k.box(1, 0.08, 0.1, m('#17131f'), [4.2, -3.7 - i * 0.2, 4.65]);
+    for (const x of [-4, 4]) for (const z of [-3, 3]) k.cyl(0.25, 0.15, 0.9, m('stone'), [x, -5.4, z], { seg: 8 });
+    return (u) => { bars.forEach((b, i) => { b.scale.y = 0.35 + 0.65 * Math.abs(Math.sin(TAU * (u * (3 + (i % 3)) + i / 6))); }); };
+  },
+  jelly(s) {
+    const { k, m } = s, g = k.group(), red = m('hot', { glow: 0.25 });
+    k.lathe([[5.9, -3.2], [5.75, -2], [5.3, -0.7], [4.9, -0.1], [4.6, 0], [0, 0]], red, [0, 0, 0], { parent: g, seg: 18 });
+    ring(s, 9, 5.35, (x, z, a) => k.ball(0.85, red, [x, -1.9, z], { parent: g, s: [0.7, 1.75, 0.7], detail: 2, rot: [0, a, 0] }));
+    ring(s, 13, 4.65, (x, z, a, i) => { if (i % 2) k.ball(0.35, m('light'), [x, 0.05, z], { s: [1, 0.8, 1], detail: 2 }); });
+    k.lathe([[0, -3.5], [5, -3.5], [7.2, -3.15], [7.1, -3.0], [0, -3.2]], m('light'), [0, 0, 0], { seg: 48 });
+    return (u) => { const w = Math.sin(TAU * u * 6); g.scale.set(1 + 0.018 * w, 1, 1 - 0.018 * w); };
   },
 };

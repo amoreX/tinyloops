@@ -96,17 +96,19 @@ function drawn(film, frame) {
   canvas.ariaHidden = 'true';
   frame.style.background = film.colour;
   frame.append(canvas);
+  frame.closest('.entry').canvas = canvas;
 }
 
 // Place each film in the shortest column. DOM and keyboard order stay top to
 // bottom, then left to right for films starting at the same height.
-let heights = [], step = 0;
+let heights = [], step = 0, wide = 0;
 function add(items) {
   const sizes = items.map(item => item.getBoundingClientRect().height);
   items.forEach((item, i) => {
     const y = Math.min(...heights), column = heights.indexOf(y);
     item.style.left = column * step + 'px';
     item.style.top = y + 'px';
+    item.y = y;
     heights[column] += sizes[i];
   });
   grid.style.height = Math.max(...heights) + 'px';
@@ -115,6 +117,7 @@ function layout() {
   const style = getComputedStyle(grid);
   const columns = Number(style.getPropertyValue('--columns'));
   step = (grid.clientWidth + parseFloat(style.columnGap)) / columns;
+  wide = step - parseFloat(style.columnGap);
   heights = Array(columns).fill(0);
   add(Array.from(grid.children));
 }
@@ -128,7 +131,7 @@ if (films.length) {
     if (grid.clientWidth === width) return; // only taller
     width = grid.clientWidth;
     layout();
-    endless?.tiles.resize();
+    endless?.tiles.place([...grid.children].filter(item => item.canvas).map(spot));
     grow();
   }).observe(grid);
   // The filmed ones come first; the rest can wait until they are up.
@@ -147,9 +150,10 @@ async function begin() {
   } catch {}
   try {
     const [{ WORLDS, filmOf }, tiles] = await Promise.all([import('./endless.js'), import('./tiles.js')]);
+    if (!await tiles.start()) return; // nothing to draw them with: the filmed ones are all there is
     endless = { WORLDS, filmOf, tiles };
   } catch (error) {
-    console.warn('No new worlds without WebGL', error);
+    console.warn('No new worlds', error);
     return;
   }
   first = saved?.first ?? Math.floor(Math.random() * endless.WORLDS);
@@ -158,7 +162,9 @@ async function begin() {
     if (saved.y > scrollY) scrollTo(0, saved.y);
   }
   grow();
-  addEventListener('scroll', grow, { passive: true });
+  look();
+  addEventListener('scroll', () => { grow(); look(); }, { passive: true });
+  addEventListener('resize', look);
   addEventListener('pagehide', () => {
     try { sessionStorage.setItem('library', JSON.stringify({ first, made, y: scrollY })); } catch {}
   });
@@ -168,10 +174,13 @@ function more(count) {
   const items = batch.map(entry);
   grid.append(...items);
   add(items);
-  items.forEach((item, i) => endless.tiles.show(batch[i], item.querySelector('canvas')));
+  endless.tiles.add(items.map((item, i) => ({ ...spot(item), recipe: batch[i].recipe })));
 }
+const spot = item => ({ canvas: item.canvas, y: item.y, width: wide });
+// What part of the grid is on screen.
+const look = () => endless.tiles.look(-grid.getBoundingClientRect().top, innerHeight);
 function grow() {
   if (!endless) return;
   const top = grid.getBoundingClientRect().top;
-  while (top + Math.min(...heights) < innerHeight * 3) more(6);
+  while (top + Math.min(...heights) < innerHeight * 4) more(6);
 }

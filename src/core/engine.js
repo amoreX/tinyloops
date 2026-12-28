@@ -4,8 +4,9 @@ import { PALETTES } from './palettes.js';
 import { STYLES, styleHead } from './styles.js';
 import { makeKit } from './kit.js';
 import { TINT, makeActor } from './actor.js';
+import { FORMATS } from './lists.js';
 
-export const FORMATS = { story: [1080, 1920], portrait: [1080, 1350], square: [1080, 1080], wide: [1920, 1080] };
+export { FORMATS };
 const QUAD = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
 function palArray(pal, extra = []) {
@@ -19,7 +20,7 @@ function palArray(pal, extra = []) {
 }
 
 function glyphs() {
-  const chars = [' ', '.', ':', '-', '~', '=', '+', 'c', 'o', 'x', '%', '8', '&', '#', 'M', '@'], w = 36, h = 60, cv = document.createElement('canvas'); cv.width = w * 16; cv.height = h;
+  const chars = [' ', '.', ':', '-', '~', '=', '+', 'c', 'o', 'x', '%', '8', '&', '#', 'M', '@'], w = 36, h = 60, cv = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); cv.width = w * 16; cv.height = h;
   const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, h); g.fillStyle = '#fff'; g.font = `700 ${h * 0.86}px Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
   chars.forEach((c, i) => g.fillText(c, w * (i + 0.5), h * 0.54));
   const t = new THREE.CanvasTexture(cv); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; return t;
@@ -114,7 +115,14 @@ export function createEngine(canvas, recipe, place, shared) {
     }
     fin.uniforms.uU.value = u; fin.uniforms.uNear.value = cam.near; fin.uniforms.uFar.value = cam.far; if (shared) { renderer.setRenderTarget(null); renderer.setViewport(0, 0, W, H); } pass(fin, null); live.after?.();
   }
-  return { draw, recipe, width: W, height: H, renderer, film, live, cam, world, kit, everyone, place, gone: false, dispose() {
+  /** Compiles every shader without waiting on it, so the first draw doesn't stall. */
+  async function ready() {
+    const all = [renderer.compileAsync(scene, cam)];
+    for (const m of [fin, blur]) { quad.material = m; all.push(renderer.compileAsync(qs, qc)); }
+    if (style.normals) { scene.overrideMaterial = nmat; all.push(renderer.compileAsync(scene, cam)); scene.overrideMaterial = null; }
+    await Promise.all(all);
+  }
+  return { draw, ready, recipe, width: W, height: H, renderer, film, live, cam, world, kit, everyone, place, gone: false, dispose() {
     if (this.gone) return; this.gone = true;
     if (!shared) { renderer.dispose(); renderer.forceContextLoss?.(); return; }
     const used = new Set([rtC, rtC.depthTexture, rtN, rtR, ...rtB, nmat, quad.geometry, blur, fin, kit.shared.uNoise.value, fin.uniforms.tG.value, key.shadow.map]);

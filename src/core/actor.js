@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { TAU, clamp } from './math.js';
+import { ACTORS, TINT } from './lists.js';
 
-export const TINT = { ghost: null, cat: 0xf2a65a, frog: 0x7ccf5a, robot: 0xb8c4d6, duck: 0xffd84d, astronaut: null, sprout: 0xd9f0a8, imp: 0xff6b6b };
-export const ACTORS = Object.keys(TINT);
+export { ACTORS, TINT };
 
 /** ~1 unit tall, feet at y=0, faces +z. */
 export function makeActor(kit, kind, color) {
@@ -19,11 +19,15 @@ export function makeActor(kit, kind, color) {
   if (kind === 'duck') { add(new THREE.BoxGeometry(0.26, 0.08, 0.24), pop, [0, 0.64, 0.36]); }
   if (kind === 'sprout') { add(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 6), wood, [0, 1.1, 0]); for (const s of [-1, 1]) add(S(0.14), kit.mat('leaf', { glow: 0.4 }), [s * 0.15, 1.22, 0], { s: [1, 0.35, 0.6], rot: [0, 0, s * 0.4] }); }
   if (kind === 'imp') { for (const s of [-1, 1]) add(new THREE.ConeGeometry(0.07, 0.22, 6), gold, [s * 0.16, 1.02, 0], { rot: [0, 0, -s * 0.3] }); }
-  const eyeM = kind === 'astronaut' ? kit.lit('light', 1.3) : dark, ey = kind === 'frog' ? 0.99 : 0.72, ez = kind === 'frog' ? 0.19 : kind === 'astronaut' ? 0.4 : kind === 'robot' ? 0.26 : 0.29;
+  if (kind === 'bunny') { for (const s of [-1, 1]) { add(new THREE.CapsuleGeometry(0.085, 0.36, 4, 8), skin, [s * 0.14, 1.22, 0], { rot: [0, 0, -s * 0.18] }); add(new THREE.CapsuleGeometry(0.04, 0.26, 4, 8), pop, [s * 0.14, 1.22, 0.06], { rot: [0, 0, -s * 0.18] }); } add(S(0.13), kit.mat('light', { flat: false, glow: 0.4 }), [0, 0.26, -0.33]); }
+  if (kind === 'penguin') { add(S(0.27), kit.mat('light', { flat: false, glow: 0.4 }), [0, 0.42, 0.13], { s: [0.95, 1.3, 0.75] }); add(S(0.25), kit.mat('light', { flat: false, glow: 0.4 }), [0, 0.72, 0.12], { s: [1, 0.75, 0.75] }); add(new THREE.ConeGeometry(0.09, 0.2, 6), gold, [0, 0.62, 0.36], { rot: [Math.PI / 2, 0, 0] }); }
+  if (kind === 'panda') { for (const s of [-1, 1]) { add(S(0.12), dark, [s * 0.22, 0.99, 0]); add(S(0.11), dark, [s * 0.13, 0.72, 0.23], { s: [1, 1.25, 0.6], rot: [0, 0, s * 0.35] }); } add(S(0.05), dark, [0, 0.6, 0.32]); }
+  if (kind === 'pumpkin') { for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; add(S(0.2), skin, [Math.sin(a) * 0.17, 0.48, Math.cos(a) * 0.17], { s: [0.8, 2.1, 0.8], rot: [0, a, 0] }); } add(new THREE.CylinderGeometry(0.05, 0.08, 0.22, 6), kit.mat('leaf', { glow: 0.3 }), [0.02, 1.06, 0], { rot: [0, 0, 0.25] }); }
+  const eyeM = kind === 'astronaut' || kind === 'panda' ? kit.lit('light', 1.3) : dark, ey = kind === 'frog' ? 0.99 : 0.72, ez = kind === 'frog' ? 0.19 : kind === 'astronaut' ? 0.4 : kind === 'robot' ? 0.26 : { penguin: 0.31, panda: 0.31, pumpkin: 0.34 }[kind] ?? 0.29;
   const eyes = [-1, 1].map((s) => add(S(0.062), eyeM, [s * 0.125, ey, ez], { s: [1, 1.5, 0.7], cast: false }));
   const limb = (m, r, l) => { const g = new THREE.CapsuleGeometry(r, l, 3, 6); g.translate(0, -l / 2, 0); return add(g, m, [0, 0, 0]); };
-  const arms = [-1, 1].map((s) => { const a = limb(skin, 0.075, 0.2); a.position.set(s * 0.3, 0.52, 0); return a; });
-  const legs = [-1, 1].map((s) => { const a = limb(kind === 'duck' ? pop : skin, 0.085, 0.14); a.position.set(s * 0.14, 0.14, 0); return a; });
+  const arms = [-1, 1].map((s) => { const a = limb(kind === 'panda' ? dark : skin, 0.075, 0.2); a.position.set(s * 0.3, 0.52, 0); return a; });
+  const legs = [-1, 1].map((s) => { const a = limb(kind === 'duck' ? pop : kind === 'penguin' ? gold : kind === 'panda' ? dark : skin, 0.085, 0.14); a.position.set(s * 0.14, 0.14, 0); return a; });
   let tail; if (kind === 'cat') { tail = new THREE.Group(); body.add(tail); tail.position.set(0, 0.2, -0.28); const g = new THREE.CapsuleGeometry(0.06, 0.45, 3, 6); g.translate(0, 0.25, 0); kit.mesh(g, skin, [0, 0, 0], { parent: tail }); }
 
   return {

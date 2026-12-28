@@ -1,6 +1,6 @@
 # tinyloops
 
-Seamless little 3D loops, generated from a recipe. Thirteen places made by hand, twelve styles, and a generator that never stops making new ones.
+Seamless little 3D loops, generated from a recipe. Thirteen places made by hand, fifteen styles, and a generator that never stops making new ones.
 
 Watch and play with them at **[tinyloops-omega.vercel.app](https://tinyloops-omega.vercel.app)**.
 
@@ -22,7 +22,7 @@ the existing places and building new ones: [skills/tinyloops/SKILL.md](skills/ti
     npm run render         # render every film in recipes/gallery.json to out/
 
     node bin/tinyloops.mjs render --place reef --style riso --palette neon --actor cat --format square --seed 7
-    node bin/tinyloops.mjs render --place endless --seed 42  # world 42 of 58,344
+    node bin/tinyloops.mjs render --place endless --seed 42  # world 42 of 222,300
     node bin/tinyloops.mjs random --count 10  # ten surprise films
     node bin/tinyloops.mjs list            # every place, style, palette, character and format
 
@@ -32,8 +32,8 @@ repository; `npm run render` makes them. Building the site only needs Node and f
 ## Endless worlds
 
 Scroll past the handmade films and the library keeps making new ones. Each is built from its
-number by `src/endless/`: one of 17 grounds, 24 landmarks, 13 stories and 11 kinds of weather,
-dealt so that a combination first repeats after 58,344 worlds. Nothing is stored. The browser
+number by `src/endless/`: one of 25 grounds, 36 landmarks, 19 stories and 13 kinds of weather,
+dealt so that a combination first repeats after 222,300 worlds. Nothing is stored. The browser
 draws them live, composes the music and makes the MP4 when someone asks for it.
 
 To add to it, write one more function in `grounds.js`, `landmarks.js`, `stories.js` or `air.js`,

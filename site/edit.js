@@ -9,6 +9,7 @@ const COLOURS = {
   grotto: 'Violet night', tide: 'Stormy grey', alpine: 'Snow white', neon: 'Neon pink', meadow: 'Spring green',
   dune: 'Desert orange', trench: 'Deep blue', ember: 'Lava red', steel: 'Sky blue', picnic: 'Peach and teal',
   parlour: 'Brick red', orchard: 'Olive green', dotmatrix: 'Lime', bubblegum: 'Candy pink',
+  sakura: 'Blossom pink', citrus: 'Teal and orange', popsicle: 'Pool blue', royal: 'Royal purple',
 };
 
 // One line per setting: step through the options, or click the name for a menu.

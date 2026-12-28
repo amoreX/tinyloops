@@ -7,7 +7,7 @@ const remembered = () => { try { return localStorage.getItem('sound'); } catch {
 const remember = value => { try { localStorage.setItem('sound', value); } catch {} };
 
 const id = new URLSearchParams(location.search).get('id');
-const world = id?.match(/^endless-(\d{1,5})$/);
+const world = id?.match(/^endless-(\d{1,6})$/);
 if (world) {
   // A generated film: its number is all there is to load.
   try {

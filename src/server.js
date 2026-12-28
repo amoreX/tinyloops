@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { createReadStream, existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
@@ -44,6 +44,9 @@ function music(recipe) {
   return track;
 }
 
+/** Workers have no import map, so browsers get the full address of three.js. */
+export const forWeb = (code) => code.replace("from 'three'", "from '/vendor/three.module.js'");
+
 /** Local only. Serves the gallery and turns posted frames into an mp4 with a soundtrack. */
 export function serve({ port = 4848, out = path.join(ROOT, 'out') } = {}) {
   mkdirSync(out, { recursive: true }); const jobs = new Map(); let next = 1;
@@ -82,7 +85,9 @@ export function serve({ port = 4848, out = path.join(ROOT, 'out') } = {}) {
       if (p.startsWith('/vendor/')) f = path.join(ROOT, 'node_modules/three/build', p.slice(8));
       if (p.startsWith('/out/')) f = path.join(out, p.slice(5));
       if (!f.startsWith(ROOT + path.sep) && !f.startsWith(path.resolve(out) + path.sep)) return json({ error: 'no' }, 403);
-      if (!existsSync(f) || !statSync(f).isFile()) return json({ error: 'not found' }, 404); const size = statSync(f).size, type = TYPES[path.extname(f)] ?? 'application/octet-stream', range = req.headers.range?.match(/bytes=(\d*)-(\d*)/);
+      if (!existsSync(f) || !statSync(f).isFile()) return json({ error: 'not found' }, 404);
+      if (p.startsWith('/src/') && p.endsWith('.js')) { res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-cache' }); return res.end(forWeb(readFileSync(f, 'utf8'))); }
+      const size = statSync(f).size, type = TYPES[path.extname(f)] ?? 'application/octet-stream', range = req.headers.range?.match(/bytes=(\d*)-(\d*)/);
       if (range) { const a = range[1] ? +range[1] : 0, b = Math.min(size - 1, range[2] ? +range[2] : size - 1); if (a > b) { res.writeHead(416, { 'content-range': `bytes */${size}` }); return res.end(); } res.writeHead(206, { 'content-type': type, 'content-range': `bytes ${a}-${b}/${size}`, 'accept-ranges': 'bytes', 'content-length': b - a + 1 }); return createReadStream(f, { start: a, end: b }).pipe(res); }
       res.writeHead(200, { 'content-type': type, 'content-length': size, 'accept-ranges': 'bytes', 'cache-control': 'no-cache' }); createReadStream(f).pipe(res);
     } catch (e) { if (!res.headersSent) json({ error: e.message }, 400); else res.end(); }

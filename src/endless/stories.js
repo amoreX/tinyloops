@@ -117,4 +117,61 @@ export const STORIES = {
       update(u) { g.rotation.z = -TAU * u * 5; }, scale: 0.92,
     };
   },
+  jumprope({ k, m }) {
+    const c = [0, 0, 3.3], pts = 15, beads = []; for (const x of [-2.3, 2.3]) { k.cyl(0.1, 0.13, 1.7, m('hot'), [x, 0.85, c[2]], { seg: 8 }); k.ball(0.2, m('glow'), [x, 1.75, c[2]], { detail: 2 }); k.cyl(0.4, 0.45, 0.15, m('stone'), [x, 0.08, c[2]], { seg: 14 }); }
+    for (let i = 0; i < pts; i++) beads.push(k.ball(0.11, m(i % 2 ? 'light' : 'glow'), [0, 0, 0], { detail: 1 }));
+    return {
+      says: 'is on day nine of jumping rope', beats: [[0.12, 'hop'], [0.45, 'hop3'], [0.78, 'hop5']], solo: true,
+      story(u) { const t = fract(u * 8), y = 4 * t * (1 - t); return { p: [0.12 * Math.sin(TAU * u), y * 0.85, c[2]], face: 0.1, pose: { arms: 0.35 + 0.3 * y, squash: 0.45 * (1 - y) ** 3 - 0.15 * y } }; },
+      update(u) { const a = TAU * (u * 8 - 0.5); beads.forEach((b, i) => { const t = i / (pts - 1), w = Math.sin(Math.PI * t); b.position.set(-2.3 + 4.6 * t, 1.72 - w * 1.62 * Math.cos(a), c[2] + w * 1.62 * Math.sin(a)); b.position.y = Math.max(0.1, b.position.y); }); },
+    };
+  },
+  pogo({ k, m, crew }) {
+    const N = 10, sticks = Array.from({ length: crew }, () => { const g = k.group(); k.cyl(0.07, 0.07, 1.5, m('hot'), [0, 0.95, 0], { parent: g, seg: 8 }); k.box(0.75, 0.1, 0.12, m('light'), [0, 1.65, 0], { parent: g }); k.box(0.7, 0.1, 0.22, m('glow'), [0, 0.45, 0], { parent: g }); const spring = k.cyl(0.12, 0.12, 0.45, m('stone'), [0, 0.22, 0], { parent: g, seg: 8 }); return { g, spring }; });
+    const y = (u) => { const t = fract(u * N); return 4 * t * (1 - t) * 1.1; };
+    return {
+      says: 'takes a pogo stick everywhere, sensibly', beats: [[0.0, 'boing'], [0.3, 'boing4'], [0.6, 'boing2']],
+      story(u) { const h = y(u); return { p: on(u, R, h + 0.45), face: along(u), pose: { arms: 0.75, squash: 0.35 * (1 - Math.min(1, h * 2)), pitch: 0.12 } }; },
+      update(u) { sticks.forEach(({ g, spring }, i) => { const w = fract(u + i / crew), h = y(w); g.position.set(...on(w, R, h)); g.rotation.set(0.12, along(w), 0, 'YXZ'); spring.scale.y = 0.5 + 0.5 * Math.min(1, h * 3); }); }, scale: 0.88,
+    };
+  },
+  carpet({ k, m, crew }) {
+    const mats = Array.from({ length: crew }, () => { const g = k.group(), strips = []; for (let i = 0; i < 7; i++) strips.push(k.box(1.6, 0.08, 0.42, m(i % 6 ? (i % 2 ? 'hot' : 'glow') : 'light'), [0, 0, -1.2 + i * 0.4], { parent: g })); for (const x of [-0.8, 0.8]) k.box(0.1, 0.1, 2.8, m('glow'), [x, 0, 0], { parent: g }); return { g, strips }; });
+    const y = (u) => 2.7 + 0.9 * Math.sin(TAU * u * 2) + 0.2 * Math.sin(TAU * u * 5);
+    return {
+      says: 'got a magic carpet and no lessons', beats: [[0.2, 'whoosh'], [0.7, 'whoosh3']],
+      story: (u) => ({ p: on(u, 3.6, y(u) + 0.02), face: along(u), pose: { sit: 0.35, arms: 0.8 + 0.2 * Math.sin(TAU * u * 6), roll: 0.2 * Math.sin(TAU * u * 4) } }),
+      update(u) { mats.forEach(({ g, strips }, i) => { const w = fract(u + i / crew); g.position.set(...on(w, 3.6, y(w))); g.rotation.set(-0.25 * Math.cos(TAU * w * 2), along(w), 0.15, 'YXZ'); strips.forEach((q, j) => { q.position.y = 0.09 * Math.sin(TAU * (u * 8 - j / 7)); }); }); }, scale: 0.85, high: true,
+    };
+  },
+  bubble({ k, m, crew }) {
+    const bs = Array.from({ length: crew }, () => { const g = k.group(); k.ball(1, m('foam', { opacity: 0.3, glow: 0.5 }), [0, 0, 0], { parent: g }); k.ball(0.17, m('light', { glow: 0.8 }), [-0.4, 0.5, 0.65], { parent: g, detail: 2 }); return g; });
+    const at = (u) => { const t = inOut(clamp(u / 0.72)); return u < 0.72 ? [lerp(-3, 3, t) , 0.95 + 2.6 * Math.sin(Math.PI * t * 0.75), 2.9] : u < 0.8 ? [3, lerp(0.95 + 2.6 * Math.sin(Math.PI * 0.75), 0, ((u - 0.72) / 0.08) ** 2), 2.9] : [lerp(3, -3, inOut((u - 0.8) / 0.2)), 0, 2.9 + 0.8 * Math.sin(Math.PI * (u - 0.8) / 0.2)]; };
+    return {
+      says: 'lives in a bubble, until it doesn’t', beats: [[0.72, 'pop'], [0.8, 'land'], [0.06, 'bubble']],
+      story(u) { const p = at(u), inside = u < 0.72; return { p: [p[0], inside ? p[1] - 0.6 * smooth(0, 0.05, u) - 0.9 * (1 - smooth(0, 0.05, u)) : p[1], p[2]], pose: inside ? { arms: 0.6, roll: 0.35 * Math.sin(TAU * u * 5), walk: u * 9 } : u < 0.8 ? { arms: 1, squash: -0.35 } : { walk: u * 60, squash: 0.7 * pulse(u, 0.805, 0.005, 0.05) } }; },
+      update(u) { bs.forEach((g, i) => { const w = fract(u + i / crew), s = smooth(0, 0.05, w) * (w < 0.71 ? 1 : w < 0.725 ? 1.25 : 0); g.position.set(...at(Math.min(w, 0.719))); g.visible = s > 0.01; const q = 0.05 * Math.sin(TAU * u * 9); g.scale.set(1.05 * s * (1 + q) + 0.001, 1.05 * s * (1 - q) + 0.001, 1.05 * s + 0.001); }); }, scale: 0.92,
+    };
+  },
+  halfpipe({ k, m, crew }) {
+    const Q = 1.75, z = 3.25, X = 1.35, shape = new k.THREE.Shape(), pt = []; for (let i = 0; i <= 10; i++) { const a = (i / 10) * 1.35; pt.push([X + Math.sin(a) * Q, Q - Math.cos(a) * Q]); }
+    if (shape.moveTo) { const all = [...pt.map(([x, y]) => [-x, y]).reverse(), ...pt]; shape.moveTo(all[0][0] - 0.15, -0.02); all.forEach(([x, y]) => shape.lineTo(x, y + 0.05)); shape.lineTo(all.at(-1)[0] + 0.15, -0.02); k.mesh(new k.THREE.ExtrudeGeometry(shape, { depth: 1.7, bevelEnabled: false }), m('wood', { flat: true }), [0, 0, z - 0.85]); for (const s of [-1, 1]) k.cyl(0.08, 0.08, 1.75, m('glow'), [s * pt.at(-1)[0], pt.at(-1)[1] + 0.08, z], { rot: [Math.PI / 2, 0, 0], seg: 8 }); }
+    const boards = Array.from({ length: crew }, () => { const g = k.group(); k.box(1.15, 0.08, 0.42, m('hot'), [0, 0.16, 0], { parent: g }); for (const x of [-0.35, 0.35]) k.cyl(0.09, 0.09, 0.46, m('light'), [x, 0.08, 0], { parent: g, rot: [Math.PI / 2, 0, 0], seg: 8 }); return g; });
+    const ride = (u) => { const s = Math.sin(TAU * u * 3), a = Math.abs(s), far = 1.12 * (X + 1.35 * Q), d = a * far, flat = Math.min(d, X), left = d - flat, ang = Math.min(1.35, left / Q), over = Math.max(0, left / Q - 1.35) * Q * 2.6; return { x: Math.sign(s) * (flat + Math.sin(ang) * Q), y: 0.05 + Q - Math.cos(ang) * Q + over, r: Math.sign(s) * ang }; };
+    return {
+      says: 'has been landing the same trick all day', beats: [[0.08, 'slide'], [0.25, 'slide3'], [0.58, 'slide2']], solo: true,
+      story(u) { const q = ride(u); return { p: [q.x, q.y + 0.2, z], face: 0, pose: { arms: 0.8, roll: q.r, sit: 0.15, squash: 0.2 * Math.cos(TAU * u * 6) } }; },
+      update(u) { boards.forEach((g, i) => { const q = ride(fract(u + i / crew)); g.position.set(q.x, q.y, z); g.rotation.z = q.r; }); }, scale: 0.85,
+    };
+  },
+  fishing({ k, m }) {
+    const c = [2.4, 0, 3.6]; k.cyl(0.6, 0.65, 0.4, m('hot'), [c[0], 0.2, c[2]], { seg: 18 }); k.cyl(0.32, 0.26, 0.5, m('water'), [c[0] - 1.1, 0.25, c[2] + 0.1], { seg: 14 });
+    const rod = k.group([c[0] + 0.25, 1.05, c[2] + 0.35]); k.cyl(0.03, 0.06, 2.4, m('wood'), [0, 1.1, 0], { parent: rod, seg: 6 }); const line = k.cyl(0.018, 0.018, 1, m('light'), [0, 0, 0], { seg: 4 }), fish = k.group(); k.ball(0.42, m('glow'), [0, 0, 0], { parent: fish, s: [1.4, 0.85, 0.55], detail: 2 }); k.cone(0.32, 0.45, m('hot'), [-0.7, 0, 0], { parent: fish, rot: [0, 0, -1.57], seg: 4 }); k.ball(0.07, m('#17131f'), [0.35, 0.1, 0.22], { parent: fish, detail: 1 });
+    const up = (u) => smooth(0.55, 0.62, u) * smooth(0.96, 0.84, u), depth = (u) => lerp(-2.6 + 0.15 * Math.sin(TAU * u * 4), 1.2, up(u));
+    return {
+      says: 'is fishing off the edge of the world', beats: [[0.55, 'plunge'], [0.62, 'pop'], [0.9, 'drip']], solo: true,
+      story: (u) => ({ p: [c[0], 0.4, c[2]], face: 0.4, pose: { sit: 1, arms: 0.45 + 0.5 * up(u), pitch: -0.25 * up(u), squash: 0.25 * pulse(u, 0.56, 0.01, 0.1) } }),
+      update(u) { const q = up(u); rod.rotation.set(1.05 - 0.45 * q + 0.12 * pulse(u, 0.54, 0.03, 0.06) + 0.02 * Math.sin(TAU * u * 3), 0.35, 0); const tip = [c[0] + 0.25 + Math.sin(0.35) * 2.2 * Math.sin(rod.rotation.x), 1.05 + 2.25 * Math.cos(rod.rotation.x), c[2] + 0.35 + Math.cos(0.35) * 2.2 * Math.sin(rod.rotation.x)], y = depth(u), len = Math.max(0.05, tip[1] - y); line.position.set(tip[0], (tip[1] + y) / 2, tip[2]); line.scale.y = len; fish.position.set(tip[0], y - 0.35, tip[2]); fish.visible = q > 0.01 || u < 0.02; fish.scale.setScalar(smooth(0, 0.15, q) + 0.001); fish.rotation.z = 1.2 + 0.5 * Math.sin(TAU * u * 26) * q; },
+    };
+  },
 };
