@@ -107,7 +107,7 @@ function layout() {
 const resize = new ResizeObserver(layout);
 resize.observe(grid);
 
-const films = await loadFilms();
+const films = (await loadFilms()).filter(film => !film.version);
 grid.replaceChildren(...films.map(entry));
 for (const child of grid.children) resize.observe(child);
 if (films.length) layout();

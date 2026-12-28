@@ -1,7 +1,7 @@
 import { TAU, arc, clamp, fract, inOut, lerp, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'planet', name: 'Pianetini Rotolini', where: 'A planet you can walk around in one go',
+  id: 'planet', name: 'Touch Grass', where: 'A planet you can walk around in one go',
   story: 'Walks one full lap of a tiny planet, through day and night, hopping what gets in the way.',
   defaults: { format: 'square', style: 'lcd', palette: 'dotmatrix', actor: 'astronaut', seconds: 12 },
   music: { root: 60, mode: 'major', lead: 'chip', steps: 48, chords: [0, 5, 3, 4] },

@@ -1,7 +1,7 @@
 import { TAU, arc, clamp, fract, inOut, lerp, pulse, smooth } from '../core/math.js';
 
 export default {
-  id: 'islands', name: 'Saltellini Isolini', where: 'A ring of floating islands',
+  id: 'islands', name: 'Hardcore Parkour', where: 'A ring of floating islands',
   story: 'A little gang leapfrogs around six islands that dip every time someone lands.',
   defaults: { format: 'wide', style: 'papercut', palette: 'picnic', actor: ['ghost', 'duck', 'cat'], seconds: 12, crew: 3 },
   music: { root: 62, mode: 'major', lead: 'pluck', steps: 48, chords: [0, 3, 4, 0] },

@@ -1,7 +1,7 @@
 import { TAU, arc, clamp, easeOut, fract, inOut, lerp, mix3, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'lighthouse', name: 'Farolino Balenino', where: 'A sea stack in open water',
+  id: 'lighthouse', name: 'Absolutely Yeeted', where: 'A sea stack in open water',
   story: 'Rows a paper boat around the lighthouse until a whale surfaces and spouts it into the air.',
   defaults: { format: 'square', style: 'onebit', palette: 'tide', actor: 'duck', seconds: 12 },
   music: { root: 50, mode: 'dorian', lead: 'accordion', steps: 24, chords: [0, 3, 6, 0] },

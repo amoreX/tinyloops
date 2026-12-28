@@ -1,6 +1,6 @@
 # tinyloops
 
-Seamless little 3D loops, generated from a recipe. Twelve places, twelve styles, any combination.
+Seamless little 3D loops, generated from a recipe. Thirteen places, twelve styles, any combination.
 
 Watch and play with them at **[tinyloops-omega.vercel.app](https://tinyloops-omega.vercel.app)**.
 
@@ -32,8 +32,8 @@ repository; `npm run render` makes them. Building the site only needs Node and f
 
 Open a film to play with its live scene, go full screen or download the MP4. When
 running locally, **Edit** changes its style, colours, characters and shape; **Save**
-renders a new MP4 into `out/` and adds it to the library. Names live in
-`src/places/` and `src/names.js`.
+renders a new MP4 into `out/`. The library shows one film per place, so restyled versions
+are saved but not listed. Names live in `src/places/`.
 Choose another local port with `npm run gallery -- --port 5050`.
 
 Serve `dist/` from the root of a static host. It includes the original films,

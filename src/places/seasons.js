@@ -1,7 +1,7 @@
 import { TAU, clamp, fract, lerp, pulse, smooth } from '../core/math.js';
 
 export default {
-  id: 'seasons', name: 'Gattolino Dondolino', where: 'A hilltop, all year round',
+  id: 'seasons', name: 'Unbothered', where: 'A hilltop, all year round',
   story: 'Never gets off the swing. Blossom, summer, leaf fall and snow all go by.',
   defaults: { format: 'portrait', style: 'etch', palette: 'orchard', actor: 'cat', seconds: 16 },
   music: { root: 55, mode: 'major', lead: 'pluck', steps: 32, chords: [0, 3, 5, 4] },

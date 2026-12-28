@@ -1,7 +1,7 @@
 import { TAU, arc, clamp, fract, inOut, lerp, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'volcano', name: 'Boomboomino Vulcanino', where: 'A volcano with a slip road',
+  id: 'volcano', name: 'This Is Fine', where: 'A volcano with a slip road',
   story: 'Surfs a lava river down the switchbacks, hits the pool, and gets fired back into the crater.',
   defaults: { format: 'portrait', style: 'ascii', palette: 'ember', actor: 'ghost', seconds: 12 },
   music: { root: 45, mode: 'phrygian', lead: 'pluck', steps: 48, chords: [0, 1, 6, 0] },

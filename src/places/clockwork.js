@@ -1,7 +1,7 @@
 import { TAU, arc, clamp, easeIn, fract, inOut, lerp, mix3, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'clockwork', name: 'Roboto Ruotaroto', where: 'Inside a machine with no purpose',
+  id: 'clockwork', name: 'Sigma Grindset', where: 'Inside a machine with no purpose',
   story: 'Conveyor, bucket lift, big gear, slide, spring. Then the same again, forever.',
   defaults: { format: 'wide', style: 'blueprint', palette: 'steel', actor: 'robot', seconds: 12, crew: 2 },
   music: { root: 55, mode: 'mixolydian', lead: 'music', steps: 48, chords: [0, 6, 3, 0] },

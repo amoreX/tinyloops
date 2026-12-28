@@ -1,7 +1,7 @@
 import { TAU, clamp, easeIn, fract, inOut, lerp, mix3, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'reef', name: 'Medusina Bubbolina', where: 'The bottom of a sea trench',
+  id: 'reef', name: 'Loot Goblin', where: 'The bottom of a sea trench',
   story: 'Sinks in a bubble, opens a treasure chest, and hitches a jellyfish back up.',
   defaults: { format: 'story', style: 'led', palette: 'trench', actor: 'duck', seconds: 14 },
   music: { root: 48, mode: 'lydian', lead: 'glass', steps: 28, chords: [0, 1, 4, 0] },

@@ -1,7 +1,7 @@
 import { TAU, clamp, easeIn, fract, inOut, lerp, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'walkup', name: 'Condomino Nottambulino', where: 'A cut-open apartment block in the rain',
+  id: 'walkup', name: '3AM Challenge', where: 'A cut-open apartment block in the rain',
   story: 'Climbs through every flat, waking the lights, then umbrellas off the roof and starts again.',
   defaults: { format: 'portrait', style: 'crt', palette: 'neon', actor: 'ghost', seconds: 16 },
   music: { root: 53, mode: 'dorian', lead: 'square', steps: 32, chords: [0, 3, 4, 2] },

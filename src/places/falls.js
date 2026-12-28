@@ -1,7 +1,7 @@
 import { TAU, arc, clamp, easeIn, fract, inOut, lerp, mix3, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'falls', name: 'Fungolini Splashini', where: 'A cave waterfall at night',
+  id: 'falls', name: 'Send It', where: 'A cave waterfall at night',
   story: 'Rides three waterfalls, gets puffed full of pollen by a seed pod, floats up and pops.',
   defaults: { format: 'story', style: 'pixel', palette: 'grotto', actor: 'ghost', seconds: 16 },
   music: { root: 57, mode: 'minor', lead: 'glass', steps: 32, chords: [0, 5, 3, 4] },

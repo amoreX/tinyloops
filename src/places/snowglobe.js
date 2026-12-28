@@ -1,7 +1,7 @@
 import { TAU, clamp, fract, lerp, pulse, smooth } from '../core/math.js';
 
 export default {
-  id: 'snowglobe', name: 'Tutuchino Nevichino', where: 'Inside a snow globe',
+  id: 'snowglobe', name: 'Hype Train', where: 'Inside a snow globe',
   story: 'Laps a toy mountain by steam train, ducking for the tunnel, until something shakes the globe.',
   defaults: { format: 'square', style: 'mini', palette: 'alpine', actor: ['ghost', 'cat', 'sprout'], seconds: 12, crew: 3 },
   music: { root: 60, mode: 'major', lead: 'musicbox', steps: 24, chords: [0, 4, 5, 3] },

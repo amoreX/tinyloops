@@ -1,7 +1,7 @@
 import { TAU, arc, clamp, fract, inOut, lerp, pulse, smooth, timeline } from '../core/math.js';
 
 export default {
-  id: 'teacup', name: 'Ranocchino Teacuppino', where: 'A kitchen table',
+  id: 'teacup', name: 'None of My Business', where: 'A kitchen table',
   story: 'Sprints down a ruler, dives into a cup of tea, swirls round, and rides the steam back up.',
   defaults: { format: 'square', style: 'stitch', palette: 'parlour', actor: 'frog', seconds: 12 },
   music: { root: 58, mode: 'major', lead: 'musicbox', steps: 36, chords: [0, 5, 1, 4] },

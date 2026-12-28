@@ -1,7 +1,7 @@
 import { TAU, clamp, fract, lerp, pulse, smooth } from '../core/math.js';
 
 export default {
-  id: 'caravan', name: 'Cammello Caramello', where: 'A desert that never ends',
+  id: 'caravan', name: 'Hydrate or Diedrate', where: 'A desert that never ends',
   story: 'A slow caravan crosses endless dunes while the sun goes over and the moon takes its turn.',
   defaults: { format: 'wide', style: 'riso', palette: 'dune', actor: ['ghost', 'sprout', 'duck'], seconds: 14, crew: 3 },
   music: { root: 52, mode: 'phrygian', lead: 'pluck', steps: 28, chords: [0, 1, 0, 6] },

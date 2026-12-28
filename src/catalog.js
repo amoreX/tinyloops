@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { NAMES, STYLE_NAMES } from './names.js';
+import { STYLE_NAMES } from './names.js';
 import { FORMATS, PLACES, resolve } from './index.js';
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -16,15 +16,17 @@ export function slides(out) {
     return existsSync(file) ? '/out/' + encodeURIComponent(id) + '.' + ext + '?v=' + Math.floor(statSync(file).mtimeMs) : null;
   };
   return [...base, ...extra].map(recipe => ({
-    recipe, name: NAMES[recipe.id] ?? PLACES[recipe.place].name, url: stamp(recipe.id, 'mp4'), poster: stamp(recipe.id, 'jpg'),
+    recipe, name: PLACES[recipe.place].name, url: stamp(recipe.id, 'mp4'), poster: stamp(recipe.id, 'jpg'),
   }));
 }
 
 // Alternate light and dark, tall and wide. New work follows in slide order.
 const opening = ['03-snowed-in', '01-glowcap-falls', '05-small-world', '04-walk-up',
-  '06-the-long-way-round', '10-hop-skip', '02-last-light', '12-one-good-tree',
+  '13-let-him-cook', '06-the-long-way-round', '10-hop-skip', '02-last-light', '12-one-good-tree',
   '09-perpetual-motion', '11-elevenses', '08-hot-lap', '07-sunk-cost'];
 
+// One film per place. Restyled versions stay in out/; locally they can still be
+// opened by link, marked so that nothing lists them.
 export function catalog(out, local = false) {
   const films = [];
   for (const slide of slides(out)) {
@@ -44,5 +46,11 @@ export function catalog(out, local = false) {
     films.push(film);
   }
   const rank = f => opening.includes(f.id) ? opening.indexOf(f.id) : opening.length;
-  return films.sort((a, b) => rank(a) - rank(b));
+  films.sort((a, b) => rank(a) - rank(b));
+  const places = new Set();
+  for (const film of films) {
+    if (places.has(film.recipe.place)) film.version = true;
+    places.add(film.recipe.place);
+  }
+  return local ? films : films.filter(film => !film.version);
 }

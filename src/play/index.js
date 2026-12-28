@@ -193,4 +193,35 @@ export const PLAY = {
       pose() { const c = L.hold(P.crown); c.position.x += Math.sin(L.T * 34) * 0.16 * shake; c.position.y += Math.sin(L.T * 27) * 0.08 * shake; if (Math.abs(w) > 2.5 && !L.bodies.size) L.pose(P.me, { sit: 1, arms: 1, pitch: -clamp(w * 0.05, -0.4, 0.4) }); },
     };
   },
+
+  kaiten(L) {
+    const { parts: P, clock } = L, mid = L.V(0, P.TOP, 0); let turned = 0, tick = 0;
+    // The belt drives the loop itself, so the cat, the curtain and the chef all keep up with it.
+    L.toy(P.belt, {
+      g: P.belt,
+      start() { clock.held = true; clock.vel = 0; L.sfx('grab'); },
+      drag(e) {
+        const a = L.twist(e, mid); clock.scrub += a / (TAU * P.LAPS); turned += Math.abs(a); tick += Math.abs(a);
+        if (tick > 0.16) { tick = 0; L.sfx('tick'); }
+        if (turned > 2) L.did('belt');
+      },
+      drop() { clock.held = false; clock.vel = clamp(clock.vel, -0.9, 0.9); },
+      tap() { clock.vel += 0.25; L.sfx('zoom'); },
+    });
+    P.plates.forEach((g) => {
+      const c = L.carry(g);
+      L.toy(g, { ...c, g, drop() { c.drop(); L.did('sushi'); }, tap() { L.launch(g, L.V((Math.random() - 0.5) * 5, 11, 2), 7); L.sfx('throw'); L.did('sushi'); } });
+    });
+    L.toy(P.chef, { g: P.chef, tap() {
+      if (L.bodies.has(P.hat)) return;
+      L.launch(P.hat, L.V((Math.random() - 0.5) * 4, 11, 1.5), 6); L.nudge(P.chef, 7); L.sfx('boing'); L.did('hat');
+      L.burst(L.wpos(P.hat), ['light', 'hot'], { n: 16, up: 5, out: 2 });
+    } });
+    P.lanterns.forEach((g, i) => L.toy(g, { ...L.pull(g), g, tap() { L.glow(g, 2); L.nudge(g, 8); L.sfx('chime', { n: i }); } }));
+    return {
+      tries: [['belt', 'Grab the belt and spin it round'], ['sushi', 'Throw some sushi'], ['hat', "Click the chef to pop his hat off"]], fixed: true, deep: true,
+      floor: (x, z) => { const d = Math.hypot(x, z); return d < 4.75 ? P.TOP + 0.08 : d < 5.5 ? 0 : null; },
+      land(b, hit) { if (P.plates.includes(b.g) && hit > 3) L.burst(b.p, ['light', 'hot', 'leaf2'], { n: 10, up: 3, out: 1.6, size: 0.14 }); },
+    };
+  },
 };

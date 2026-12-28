@@ -27,12 +27,14 @@ function openFilm(film) {
   }
   $('film').style.setProperty('--ratio', film.width / film.height);
   $('name').textContent = film.name;
+  const row = films.filter(f => !f.version);
+  const at = row.findIndex(f => f.recipe.place === film.recipe.place);
   for (const [key, step] of [['prev', -1], ['next', 1]]) {
-    const other = films[(index + step + films.length) % films.length];
+    const other = row[(at + step + row.length) % row.length];
     $(key).href = filmLink(other);
     $(key).title = other.name + ', ' + other.style;
   }
-  $('browse').hidden = films.length < 2;
+  $('browse').hidden = row.length < 2;
   $('download').href = film.url;
   let canvas = $('scene');
   const video = $('video'), time = $('time'), sound = $('sound');

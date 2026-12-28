@@ -34,7 +34,7 @@ function page(src) {
     tags.push(`<meta property="og:url" content="${new URL(route, site)}">`);
     if (films.some(f => f.id === '03-snowed-in' && f.poster)) {
       tags.push(`<meta property="og:image" content="${new URL('/out/03-snowed-in.jpg', site)}">`);
-      if (!route) tags.push('<meta property="og:image:alt" content="Tutuchino Nevichino, a miniature railway in a snow globe">');
+      if (!route) tags.push('<meta property="og:image:alt" content="Hype Train, a miniature railway in a snow globe">');
     }
   }
   const html = readFileSync(path.join(root, src), 'utf8')

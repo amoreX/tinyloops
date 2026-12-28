@@ -10,13 +10,14 @@ import clockwork from './places/clockwork.js';
 import islands from './places/islands.js';
 import teacup from './places/teacup.js';
 import seasons from './places/seasons.js';
+import kaiten from './places/kaiten.js';
 import { STYLES } from './core/styles.js';
 import { PALETTES } from './core/palettes.js';
 import { ACTORS } from './core/actor.js';
 import { FORMATS, createEngine } from './core/engine.js';
 import { rng } from './core/math.js';
 
-export const PLACES = Object.fromEntries([falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons].map((p) => [p.id, p]));
+export const PLACES = Object.fromEntries([falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons, kaiten].map((p) => [p.id, p]));
 export { STYLES, PALETTES, ACTORS, FORMATS };
 
 const oneOf = (what, v, all) => { if (!all.includes(v)) throw new Error(`Unknown ${what} "${v}". Try: ${all.join(', ')}`); return v; };

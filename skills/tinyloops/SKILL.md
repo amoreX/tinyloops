@@ -9,7 +9,7 @@ tinyloops turns a short recipe into a looping 3D film with its own soundtrack. N
 
 There are two ways to make a film. Pick one from the request:
 
-- **Remix**: the idea fits one of the 12 places below. One command, usually under a minute.
+- **Remix**: the idea fits one of the 13 places below. One command, usually under a minute.
 - **New place**: the idea needs its own world. Write one file, look at stills, render. Prefer this when the person describes something the places don't have.
 
 If they gave no idea, invent one small, funny, specific story and build a new place for it.
@@ -38,7 +38,7 @@ node bin/tinyloops.mjs render --place reef --style riso --palette neon --actor c
 
 | Option | Values |
 | --- | --- |
-| `--place` | falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons |
+| `--place` | falls, lighthouse, snowglobe, walkup, planet, caravan, reef, volcano, clockwork, islands, teacup, seasons, kaiten (a sushi belt) |
 | `--style` | pixel, onebit, riso, ascii, crt, etch, mini, lcd, blueprint, stitch, papercut, led |
 | `--palette` | grotto, tide, alpine, neon, meadow, dune, trench, ember, steel, picnic, parlour, orchard, dotmatrix, bubblegum |
 | `--actor` | ghost, cat, frog, robot, duck, astronaut, sprout, imp (comma-separate for a mixed crew) |
@@ -73,7 +73,7 @@ Save as `src/places/campfire.js`. It renders as is; copy it and change it.
 import { TAU, clamp, fract, lerp, pulse, smooth } from '../core/math.js';
 
 export default {
-  id: 'campfire', name: 'Toastino Fuocherello', where: 'A hilltop campfire',
+  id: 'campfire', name: 'Main Character Energy', where: 'A hilltop campfire',
   story: 'Does laps of the fire and hops the log every time.',
   defaults: { format: 'square', style: 'pixel', palette: 'neon', actor: 'ghost', seconds: 8 },
   // chords are scale degrees, one per bar; steps should divide evenly by the number of chords
@@ -205,7 +205,7 @@ riders.forEach((a, i) => a.pose({ squash: 0.3 * Math.sin(TAU * (u * 6 + i / crew
 
 Add 2 to 6 for another pitch (`hop2`). Use three to six, each on something you can see happen, and don't repeat one unchanged.
 
-For a richer example read `src/places/islands.js` (a crew leaping between islands). The other places also use `parts` and `k.live`; those only serve the interactive website and you can ignore them.
+For a richer example read `src/places/islands.js` (a crew leaping between islands). `src/places/kaiten.js` has characters riding a sushi belt, with a costume change. Some places also return `parts` and `k.live`; those only serve the interactive website and you can ignore them.
 
 ### What makes a good one
 
@@ -213,7 +213,7 @@ For a richer example read `src/places/islands.js` (a crew leaping between island
 - One big readable landmark, filling the frame. The world should end neatly: an island, a table, a globe.
 - Something small moving everywhere: embers, birds, steam, water, a flag.
 - Anticipate and settle: squash before a jump, stretch in the air, squash on landing.
-- Name films like the others: silly, Italian-sounding, two words ("Quackerella Lavarella").
+- Name films after a meme that fits what happens: "This Is Fine" for surfing lava, "Let Him Cook" for a sushi chef.
 
 ## Check it before you hand it over
 
@@ -236,4 +236,4 @@ For a richer example read `src/places/islands.js` (a crew leaping between island
 
 Any `page:` line printed while making stills or rendering is an error in the scene. Fix it even if a picture came out.
 
-Then give the person the path to the MP4 and say in a sentence what happens in it. `npm run gallery` opens a local library at http://localhost:4848 where their film appears beside any others in `out/`, and can be played with.
+Then give the person the path to the MP4 and say in a sentence what happens in it. `npm run gallery` opens a local library at http://localhost:4848 where they can play with a new place's film. The library lists one film per place; open any other version at `http://localhost:4848/film/?id=its-id`.
