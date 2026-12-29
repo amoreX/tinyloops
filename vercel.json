@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node bin/films.mjs get && npm run site -- --url https://yourtinyloops.vercel.app/",
+  "outputDirectory": "dist"
+}

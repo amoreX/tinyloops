@@ -45,8 +45,10 @@ function page(src) {
       if (!route) tags.push('<meta property="og:image:alt" content="Hype Train, a miniature railway in a snow globe">');
     }
   }
+  // Counts visits on Vercel. The script only exists there, so local pages leave it out.
+  if (site) tags.push('<script src="/site/visits.js"></script>', '<script defer src="/_vercel/insights/script.js"></script>');
   const html = readFileSync(path.join(root, src), 'utf8')
-    .replace('  <!-- Open Graph URLs -->\n', tags.map(tag => '  ' + tag + '\n').join(''));
+    .replace('  <!-- For the published site -->\n', tags.map(tag => '  ' + tag + '\n').join(''));
   if (existsSync(target) && readFileSync(target, 'utf8') === html) return;
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, html);

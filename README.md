@@ -55,12 +55,17 @@ The studio and render APIs are local only. Both commands reuse previews in
 
 For absolute Open Graph links, run `npm run site -- --url https://example.com`
 with your public site origin. Without `--url`, the build omits the Open Graph
-page and image URLs.
+page and image URLs, and visits aren't counted.
 
-To publish the live site again:
+## Publishing
 
-    npm run site -- --url https://yourtinyloops.vercel.app/
-    vercel deploy --cwd dist --prod
+Vercel builds and publishes the live site on every push to `main` (`vercel.json`), and makes a
+preview for every other branch. The films are too big for the repository, so the build gets them
+from the [films release](https://github.com/amoreX/tinyloops/releases/tag/films). After changing
+or adding a film, build the site and upload them before pushing:
+
+    npm run site
+    node bin/films.mjs put
 
 ## Playing with a scene
 
