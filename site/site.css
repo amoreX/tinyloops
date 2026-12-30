@@ -14,6 +14,7 @@
 [hidden] { display: none !important; }
 body { margin: auto; max-width: 1980px; padding: 0 var(--edge); }
 h1, h2, p, ul { margin: 0; }
+#loader { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; background: var(--paper); }
 a, button { color: inherit; font: inherit; cursor: pointer; letter-spacing: inherit; }
 button { background: none; border: none; padding: 0; min-height: 44px; }
 button:disabled { cursor: default; }
@@ -54,6 +55,18 @@ a { text-decoration: none; }
 .frame video { object-fit: cover; }
 .frame :is(video, canvas):not(.ready) { opacity: 0; }
 .frame canvas { transition: opacity .3s; }
+/* A tile with no picture yet: the loader's runners in one of its styles. Only ones on
+   screen run, and only by moving a strip of frames, so scrolling never waits for them. */
+.wait { position: absolute; inset: 0; display: grid; place-items: center; content-visibility: auto; }
+.wait:has(+ .ready) { visibility: hidden; transition: visibility 0s .3s; }
+.wait b { width: min(76%, 320px); aspect-ratio: 2; overflow: hidden; }
+.wait b::before {
+  content: ""; display: block; width: 800%; height: 100%;
+  animation: run .482s steps(8) infinite;
+}
+.up .wait b::before { background: url(/site/runners.webp) 0 calc(var(--look) * 100% / 6) / 100% 700%; }
+@keyframes run { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .wait b::before { animation: none; } }
 .caption { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 11px; }
 .caption strong { font-size: clamp(1rem, 1.23vw, 1.375rem); line-height: 1.2; letter-spacing: -.035em; }
 .caption span { color: var(--muted); font-size: clamp(.875rem, 1vw, 1.0625rem); letter-spacing: -.012em; }

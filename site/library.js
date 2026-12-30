@@ -69,11 +69,17 @@ function entry(film) {
   return item;
 }
 
+// Each tile waits in another of the loader's seven styles.
+let looks = 0;
+const waiting = () => `<i class="wait" aria-hidden="true"><b style="--look: ${looks++ * 3 % 7}"></b></i>`;
+
 function filmed(film, frame) {
-  frame.innerHTML = `<img loading="lazy" alt="">
+  frame.innerHTML = `${waiting()}<img loading="lazy" alt="">
     <video muted playsinline loop preload="none" aria-hidden="true"></video>`;
   const img = frame.querySelector('img'), video = frame.querySelector('video');
+  img.onload = () => frame.querySelector('.wait')?.remove();
   img.onerror = () => {
+    img.onload();
     img.remove();
     frame.prepend('Open film');
   };
@@ -95,6 +101,7 @@ function drawn(film, frame) {
   const canvas = document.createElement('canvas');
   canvas.ariaHidden = 'true';
   frame.style.background = film.colour;
+  frame.innerHTML = waiting();
   frame.append(canvas);
   frame.closest('.entry').canvas = canvas;
 }
@@ -134,9 +141,18 @@ if (films.length) {
     endless?.tiles.place([...grid.children].filter(item => item.canvas).map(spot));
     grow();
   }).observe(grid);
+  up();
   // The filmed ones come first; the rest can wait until they are up.
   if (document.readyState === 'complete') begin();
   else addEventListener('load', begin, { once: true });
+}
+
+// Leave the loader once the first screen has its pictures.
+async function up() {
+  const first = [...grid.querySelectorAll('img')].filter(img => img.getBoundingClientRect().top < innerHeight);
+  await Promise.race([Promise.allSettled(first.map(img => img.decode())), new Promise(done => setTimeout(done, 3000))]);
+  window.loader?.done();
+  grid.classList.add('up'); // now there is time to fetch what waiting tiles show
 }
 
 // After the filmed ones, new worlds are made for as long as someone keeps scrolling.

@@ -139,6 +139,7 @@ function openFilm(film, beside) {
       if (video.duration) video.currentTime = u * video.duration;
     } else live.draw(u);
     sync();
+    window.loader?.done();
   }
   function fallback(error) {
     console.warn('Live scene unavailable', error);
@@ -150,6 +151,7 @@ function openFilm(film, beside) {
     $('download').hidden = true;
     $('status').classList.remove('loading');
     $('status').textContent = 'This film is drawn live, and this browser can’t draw it. The ones at the top of the library have videos.';
+    window.loader?.done();
   }
   video.onloadedmetadata = () => { video.currentTime = u * video.duration; };
   video.onerror = () => {

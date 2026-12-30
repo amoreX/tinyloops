@@ -9,6 +9,7 @@ export function message(text = '', action, callback) {
     button.textContent = action;
     button.onclick = callback;
     $('message').append(button);
+    window.loader?.done(); // something needs saying
   }
 }
 
