@@ -60,7 +60,7 @@ for (const file of readdirSync(path.join(root, 'site'), { recursive: true, withF
   if (src.endsWith('.html')) page(src);
   else copy(src);
 }
-for (const file of ['index.js', 'names.js', 'live.js', 'play/index.js', 'play/sfx.js']) copy('src/' + file);
+for (const file of ['index.js', 'names.js', 'live.js', 'embed.js', 'play/index.js', 'play/sfx.js']) copy('src/' + file);
 for (const dir of ['src/core', 'src/places', 'src/endless']) {
   for (const file of readdirSync(path.join(root, dir))) {
     if (file.endsWith('.js')) copy(dir + '/' + file);

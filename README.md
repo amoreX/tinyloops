@@ -87,6 +87,16 @@ Every place has its own things to do; the site lists three beside each film and 
 
 ## In your own page
 
+**Copy code** on any film gives you this, with your edits in it. Paste it into any page:
+
+    <canvas id="tinyloops-touch-grass"></canvas>
+    <script type="module">
+      import { play } from 'https://yourtinyloops.vercel.app/src/embed.js';
+      play('#tinyloops-touch-grass', { place: 'planet', style: 'lcd', palette: 'dotmatrix' });
+    </script>
+
+It loads from the site; copy `src/` to serve it yourself. To drive the drawing by hand:
+
     import { createLive } from './src/live.js';
     const scene = createLive(canvas, { place: 'falls', style: 'pixel' });
     scene.draw(u);   // u runs 0 to 1 and joins up with itself

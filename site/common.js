@@ -26,3 +26,17 @@ export async function loadFilms() {
     return [];
   }
 }
+
+/** Copies text and says so on the button. Where that isn't allowed, shows it to copy by hand. */
+export async function copy(button, text, ask) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    prompt(ask, text.replace(/\s*\n\s*/g, ' '));
+    return;
+  }
+  const label = button.dataset.label ??= button.textContent;
+  button.textContent = 'Copied';
+  clearTimeout(button.back);
+  button.back = setTimeout(() => { button.textContent = label; }, 2000);
+}

@@ -1,21 +1,10 @@
-import { $, reduced, filmLink, loadFilms, message } from './common.js';
+import { $, copy, reduced, filmLink, loadFilms, message } from './common.js';
 
 // What an agent needs to start making films of its own.
 const SKILL = `Read https://raw.githubusercontent.com/amoreX/tinyloops/main/skills/tinyloops/SKILL.md and follow it to make me a tinyloops film.
 
 My idea: `;
-let copied;
-$('copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(SKILL);
-  } catch {
-    prompt('Copy this and give it to your agent:', SKILL.replace('\n\n', ' '));
-    return;
-  }
-  $('copy').textContent = 'Copied';
-  clearTimeout(copied);
-  copied = setTimeout(() => $('copy').textContent = 'Copy skill', 2000);
-};
+$('copy').onclick = () => copy($('copy'), SKILL, 'Copy this and give it to your agent:');
 
 const grid = $('films');
 const visible = new Map();

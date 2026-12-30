@@ -1,4 +1,4 @@
-import { $, reduced, loadFilms, filmLink, message } from './common.js';
+import { $, copy, reduced, loadFilms, filmLink, message } from './common.js';
 import { keyboard } from './keyboard.js';
 import { soundtrack } from './sound.js';
 
@@ -287,22 +287,15 @@ async function openFilm(film, beside) {
   }
 
   // Draw at the size it is shown, so full screen stays sharp.
-  function fit(STYLES) {
-    const cell = STYLES[recipe.style].cell, [width] = sizeOf(recipe);
-    let scale = Math.min(1, $('stage').clientWidth * Math.min(devicePixelRatio, 2) / width);
-    if (cell >= 3 && cell * scale >= 1) scale = Math.floor(cell * scale) / cell;
-    return Math.max(.25, scale);
-  }
-  let sizeOf = () => [film.width, film.height];
+  const shown = () => $('stage').clientWidth * Math.min(devicePixelRatio, 2);
   async function mount() {
     const turn = ++mounted;
     try {
-      const [{ createLive }, { STYLES, FORMATS }] = await Promise.all([import('/src/live.js'), import('/src/index.js')]);
+      const [{ createLive }, { FORMATS, fit }] = await Promise.all([import('/src/live.js'), import('/src/index.js')]);
       if (turn !== mounted) return;
-      sizeOf = q => q.size ?? FORMATS[q.format];
-      const [width, height] = sizeOf(recipe);
+      const [width, height] = recipe.size ?? FORMATS[recipe.format];
       $('film').style.setProperty('--ratio', width / height);
-      sharp = fit(STYLES);
+      sharp = fit(recipe, shown());
       // A new scene needs a new canvas; the old one stays up until the first frame is ready.
       const old = live, fresh = old ? canvas.cloneNode() : canvas;
       if (old) canvas.after(fresh);
@@ -357,8 +350,8 @@ async function openFilm(film, beside) {
       button.setAttribute('aria-pressed', on);
       stir();
       if (!live) return;
-      const { STYLES } = await import('/src/index.js');
-      if (on && live && fit(STYLES) > sharp * 1.1) mount();
+      const { fit } = await import('/src/index.js');
+      if (on && live && fit(recipe, shown()) > sharp * 1.1) mount();
     }
     button.onclick = async () => {
       if (document.fullscreenElement) return document.exitFullscreen();
@@ -409,6 +402,19 @@ async function openFilm(film, beside) {
   }
   $('download').onclick = make;
 
+  const slug = film.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // This loop, edits and all, for someone else's page.
+  function code() {
+    const { id, fps, ...parts } = recipe;
+    return `<canvas id="tinyloops-${slug}"></canvas>
+<script type="module">
+  import { play } from '${location.origin}/src/embed.js';
+  play('#tinyloops-${slug}', ${JSON.stringify(parts)});
+</script>
+`;
+  }
+  $('code').onclick = () => copy($('code'), code(), 'Copy this into your page:');
+
   // A change is only tried on. Save keeps it, in this browser; anything else drops it.
   function change(part) {
     recipe = { ...recipe, ...part };
@@ -435,10 +441,11 @@ async function openFilm(film, beside) {
     $('edit').setAttribute('aria-expanded', open);
     $('save').hidden = !unsaved;
     $('undo').hidden = !open || !changed();
-    link.hidden = unsaved || made() && (!canMake || !live);
+    $('code').hidden = open || unsaved || !live;
+    link.hidden = open || unsaved || made() && (!canMake || !live);
     link.href = (made() ? movie : film.url) ?? '#';
     if (!made()) link.download = '';
-    else if (movie) link.download = 'tinyloops-' + film.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.mp4';
+    else if (movie) link.download = 'tinyloops-' + slug + '.mp4';
     else link.removeAttribute('download');
     for (const control of [...$('editor').querySelectorAll('button, select'), $('edit'), $('save'), $('undo')]) control.disabled = saving;
   }

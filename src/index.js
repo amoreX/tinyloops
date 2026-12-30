@@ -40,6 +40,14 @@ export function resolve(recipe = {}) {
   return q;
 }
 
+/** How big to draw it to be sharp when shown `shown` screen pixels wide, keeping drawn pixels whole. */
+export function fit(recipe, shown) {
+  const cell = STYLES[recipe.style].cell, [width] = recipe.size ?? FORMATS[recipe.format];
+  let scale = Math.min(1, shown / width);
+  if (cell >= 3 && cell * scale >= 1) scale = Math.floor(cell * scale) / cell;
+  return Math.max(0.25, scale);
+}
+
 /** Browser: draw a loop into a canvas. `loop.draw(u)` takes loop time 0..1. */
 export function createLoop(canvas, recipe, shared) { const q = resolve(recipe); return createEngine(canvas, q, placeOf(q), shared); }
 
