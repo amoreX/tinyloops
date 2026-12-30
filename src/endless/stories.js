@@ -1,6 +1,7 @@
 import { TAU, arc, clamp, fract, inOut, lerp, pulse, smooth } from '../core/math.js';
 
 // What the characters do. They keep to a ring of radius 3.3 around the landmark, or to the front.
+// `max` is how many characters fit, where that isn't five.
 // `story(w, i)` is each character's own moment; `w - i / crew` is the moment everyone shares.
 const R = 3.3;
 const on = (t, r = R, y = 0) => [-Math.cos(TAU * t) * r, y, Math.sin(TAU * t) * r];
@@ -44,7 +45,7 @@ export const STORIES = {
   trampoline({ k, m }) {
     const c = [2.55, 0, 2.7], mat = k.cyl(1.15, 1.15, 0.06, m('#262230'), [c[0], 0.55, c[2]], { seg: 28 }); k.mesh(new k.THREE.TorusGeometry(1.25, 0.13, 8, 32), m('hot'), [c[0], 0.56, c[2]], { rot: [Math.PI / 2, 0, 0] }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.cyl(0.07, 0.07, 0.55, m('light'), [c[0] + Math.cos(a) * 1.2, 0.27, c[2] + Math.sin(a) * 1.2], { seg: 6 }); }
     return {
-      says: 'has found a trampoline and will not be stopping', beats: [[0.0, 'boing'], [0.333, 'boing3'], [0.667, 'boing5']], solo: true,
+      says: 'has found a trampoline and will not be stopping', max: 1, beats: [[0.0, 'boing'], [0.333, 'boing3'], [0.667, 'boing5']], solo: true,
       story(u) { const n = Math.floor(u * 3), t = fract(u * 3), y = 4 * t * (1 - t), h = [1.9, 2.5, 3.4][n]; return { p: [c[0], 0.6 + y * h - 0.35 * pulse(t, 0, 0.06, 0.1), c[2]], face: n === 1 ? TAU * inOut(t) - 0.4 : -0.4, pose: { arms: y, squash: 0.5 * (1 - y) ** 3 - 0.25 * y, roll: n === 2 ? TAU * inOut(clamp((t - 0.15) / 0.7)) : 0 } }; },
       update(u) { const t = fract(u * 3); mat.position.y = 0.55 - 0.35 * pulse(t, 0, 0.06, 0.12); },
     };
@@ -78,7 +79,7 @@ export const STORIES = {
     const c = [-2.6, 0, 2.9], C = ['hot', 'glow', 'water', 'leaf2', 'light']; k.cyl(0.85, 0.95, 0.4, m('hot'), [c[0], 0.2, c[2]], { seg: 24 }); k.cyl(0.7, 0.7, 0.03, m('light'), [c[0], 0.41, c[2]], { seg: 24 });
     k.swarm(5, k.dot(0.27), m('#ffffff', { glow: 0.15 }), (o, i, u) => { const t = fract(u * 4 + i / 5), top = t < 0.72, q = top ? t / 0.72 : (t - 0.72) / 0.28; o.position.set(c[0] + (top ? lerp(-0.85, 0.85, q) : lerp(0.85, -0.85, q)), top ? 1.4 + 9.5 * q * (1 - q) : 1.4 - 0.7 * q * (1 - q), c[2] + 0.35); o.rotation.x = t * 6; }, { line: true, colors: C });
     return {
-      says: 'juggles five things and has never dropped one', beats: [[0.12, 'hop'], [0.37, 'hop3'], [0.62, 'hop5'], [0.87, 'hop2']], solo: true,
+      says: 'juggles five things and has never dropped one', max: 1, beats: [[0.12, 'hop'], [0.37, 'hop3'], [0.62, 'hop5'], [0.87, 'hop2']], solo: true,
       story: (u) => ({ p: [c[0], 0.42, c[2]], face: 0.35, pose: { arms: 0.55 + 0.3 * Math.sin(TAU * u * 8), roll: 0.1 * Math.sin(TAU * u * 8), squash: 0.15 * Math.sin(TAU * u * 16) } }),
     };
   },
@@ -112,7 +113,7 @@ export const STORIES = {
   wheel({ k, m }) {
     const c = [-2.5, 1.35, 2.75], g = k.group(c); for (const z of [-0.5, 0.5]) k.mesh(new k.THREE.TorusGeometry(1.28, 0.08, 6, 36), m('hot'), [0, 0, z], { parent: g }); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; k.box(0.09, 0.09, 1.05, m('light'), [Math.cos(a) * 1.28, Math.sin(a) * 1.28, 0], { parent: g }); } for (let i = 0; i < 3; i++) k.box(0.07, 2.5, 0.07, m('hot'), [0, 0, -0.5], { parent: g, rot: [0, 0, i * TAU / 6] }); for (const x of [-1, 1]) k.cyl(0.09, 0.09, 1.7, m('stone'), [c[0] + x * 0.5, 0.65, c[2] - 0.65], { rot: [0, 0, x * 0.65], seg: 8 });
     return {
-      says: 'is getting nowhere, at speed', beats: [[0.2, 'patter'], [0.7, 'patter4']], solo: true,
+      says: 'is getting nowhere, at speed', max: 1, beats: [[0.2, 'patter'], [0.7, 'patter4']], solo: true,
       story: (u) => ({ p: [c[0], 0.17 + 0.07 * Math.abs(Math.sin(TAU * u * 20)), c[2]], face: 1.15, pose: { walk: u * 20, arms: 0.2, pitch: 0.12 } }),
       update(u) { g.rotation.z = -TAU * u * 5; }, scale: 0.92,
     };
@@ -121,7 +122,7 @@ export const STORIES = {
     const c = [0, 0, 3.3], pts = 15, beads = []; for (const x of [-2.3, 2.3]) { k.cyl(0.1, 0.13, 1.7, m('hot'), [x, 0.85, c[2]], { seg: 8 }); k.ball(0.2, m('glow'), [x, 1.75, c[2]], { detail: 2 }); k.cyl(0.4, 0.45, 0.15, m('stone'), [x, 0.08, c[2]], { seg: 14 }); }
     for (let i = 0; i < pts; i++) beads.push(k.ball(0.11, m(i % 2 ? 'light' : 'glow'), [0, 0, 0], { detail: 1 }));
     return {
-      says: 'is on day nine of jumping rope', beats: [[0.12, 'hop'], [0.45, 'hop3'], [0.78, 'hop5']], solo: true,
+      says: 'is on day nine of jumping rope', max: 1, beats: [[0.12, 'hop'], [0.45, 'hop3'], [0.78, 'hop5']], solo: true,
       story(u) { const t = fract(u * 8), y = 4 * t * (1 - t); return { p: [0.12 * Math.sin(TAU * u), y * 0.85, c[2]], face: 0.1, pose: { arms: 0.35 + 0.3 * y, squash: 0.45 * (1 - y) ** 3 - 0.15 * y } }; },
       update(u) { const a = TAU * (u * 8 - 0.5); beads.forEach((b, i) => { const t = i / (pts - 1), w = Math.sin(Math.PI * t); b.position.set(-2.3 + 4.6 * t, 1.72 - w * 1.62 * Math.cos(a), c[2] + w * 1.62 * Math.sin(a)); b.position.y = Math.max(0.1, b.position.y); }); },
     };
@@ -169,7 +170,7 @@ export const STORIES = {
     const rod = k.group([c[0] + 0.25, 1.05, c[2] + 0.35]); k.cyl(0.03, 0.06, 2.4, m('wood'), [0, 1.1, 0], { parent: rod, seg: 6 }); const line = k.cyl(0.018, 0.018, 1, m('light'), [0, 0, 0], { seg: 4 }), fish = k.group(); k.ball(0.42, m('glow'), [0, 0, 0], { parent: fish, s: [1.4, 0.85, 0.55], detail: 2 }); k.cone(0.32, 0.45, m('hot'), [-0.7, 0, 0], { parent: fish, rot: [0, 0, -1.57], seg: 4 }); k.ball(0.07, m('#17131f'), [0.35, 0.1, 0.22], { parent: fish, detail: 1 });
     const up = (u) => smooth(0.55, 0.62, u) * smooth(0.96, 0.84, u), depth = (u) => lerp(-2.6 + 0.15 * Math.sin(TAU * u * 4), 1.2, up(u));
     return {
-      says: 'is fishing off the edge of the world', beats: [[0.55, 'plunge'], [0.62, 'pop'], [0.9, 'drip']], solo: true,
+      says: 'is fishing off the edge of the world', max: 1, beats: [[0.55, 'plunge'], [0.62, 'pop'], [0.9, 'drip']], solo: true,
       story: (u) => ({ p: [c[0], 0.4, c[2]], face: 0.4, pose: { sit: 1, arms: 0.45 + 0.5 * up(u), pitch: -0.25 * up(u), squash: 0.25 * pulse(u, 0.56, 0.01, 0.1) } }),
       update(u) { const q = up(u); rod.rotation.set(1.05 - 0.45 * q + 0.12 * pulse(u, 0.54, 0.03, 0.06) + 0.02 * Math.sin(TAU * u * 3), 0.35, 0); const tip = [c[0] + 0.25 + Math.sin(0.35) * 2.2 * Math.sin(rod.rotation.x), 1.05 + 2.25 * Math.cos(rod.rotation.x), c[2] + 0.35 + Math.cos(0.35) * 2.2 * Math.sin(rod.rotation.x)], y = depth(u), len = Math.max(0.05, tip[1] - y); line.position.set(tip[0], (tip[1] + y) / 2, tip[2]); line.scale.y = len; fish.position.set(tip[0], y - 0.35, tip[2]); fish.visible = q > 0.01 || u < 0.02; fish.scale.setScalar(smooth(0, 0.15, q) + 0.001); fish.rotation.z = 1.2 + 0.5 * Math.sin(TAU * u * 26) * q; },
     };

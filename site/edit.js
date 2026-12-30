@@ -1,4 +1,5 @@
 import { ACTORS, FORMATS, PALETTES, STYLES } from '/src/index.js';
+import { world } from '/src/endless/index.js';
 import { STYLE_NAMES } from '/src/names.js';
 import { $ } from './common.js';
 
@@ -15,7 +16,8 @@ const COLOURS = {
 // One line per setting: step through the options, or click the name for a menu.
 // `change` receives only what is different.
 export function editor(get, change) {
-  const limit = most[get().place] ?? 6;
+  const { place, seed } = get();
+  const limit = place === 'endless' ? world(seed).most : most[place] ?? 6;
   const settings = {
     style: ['Style', Object.keys(STYLES).map(key => [key, STYLE_NAMES[key]])],
     palette: ['Colours', Object.keys(PALETTES).map(key => [key, COLOURS[key] ?? cap(key)])],

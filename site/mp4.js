@@ -1,11 +1,9 @@
 import { createLoop } from '/src/index.js';
 
 /*
- * Makes the MP4 of a generated film in the browser: draws every frame at full size, encodes
+ * Makes the MP4 of a generated or edited film in the browser: draws every frame at full size, encodes
  * it with WebCodecs, and writes the file. H.264 with AAC, or Opus where a browser has no AAC.
  */
-export const canMake = 'VideoEncoder' in window && 'AudioEncoder' in window;
-
 export async function makeMp4(recipe, wav, progress) {
   const audio = await encodeAudio(recipe, wav);
   const video = await encodeVideo(recipe, progress);
@@ -69,8 +67,9 @@ async function encodeAudio({ seconds }, wav) {
     const sound = await new OfflineAudioContext(2, Math.round(seconds * rate), rate).decodeAudioData(wav.slice(0));
     const { encoder, track, check } = collector(AudioEncoder);
     encoder.configure(config);
-    for (let at = 0; at < sound.length; at += 4096) {
-      const count = Math.min(4096, sound.length - at), data = new Float32Array(count * 2);
+    const length = Math.min(sound.length, Math.round(seconds * rate));
+    for (let at = 0; at < length; at += 4096) {
+      const count = Math.min(4096, length - at), data = new Float32Array(count * 2);
       for (const c of [0, 1]) data.set(sound.getChannelData(c).subarray(at, at + count), c * count);
       const part = new AudioData({ format: 'f32-planar', sampleRate: rate, numberOfFrames: count, numberOfChannels: 2, timestamp: Math.round(at * 1e6 / rate), data });
       encoder.encode(part);

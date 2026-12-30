@@ -6,6 +6,30 @@ import { soundtrack } from './sound.js';
 const remembered = () => { try { return localStorage.getItem('sound'); } catch { return null; } };
 const remember = value => { try { localStorage.setItem('sound', value); } catch {} };
 
+// What an edit can change, and the edits kept in this browser.
+const PARTS = ['style', 'palette', 'actor', 'crew', 'format'];
+const same = (a, b) => PARTS.every(part => String(a[part]) === String(b[part]));
+function keep(film, recipe) {
+  try {
+    if (recipe) localStorage.setItem('edit:' + film.id, JSON.stringify(Object.fromEntries(PARTS.map(part => [part, recipe[part]]))));
+    else localStorage.removeItem('edit:' + film.id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function keptEdit(film) {
+  try {
+    const parts = JSON.parse(localStorage.getItem('edit:' + film.id));
+    if (!parts) return film.recipe;
+    const { resolve } = await import('/src/index.js');
+    return resolve({ ...film.recipe, ...parts }); // refuses anything it doesn't know
+  } catch {
+    return film.recipe;
+  }
+}
+const canMake = 'VideoEncoder' in window && 'AudioEncoder' in window;
+
 const id = new URLSearchParams(location.search).get('id');
 const world = id?.match(/^endless-(\d{1,6})$/);
 if (world) {
@@ -14,7 +38,7 @@ if (world) {
     const { WORLDS, filmOf } = await import('./endless.js');
     const n = world[1] % WORLDS;
     message();
-    openFilm(filmOf(n), [filmOf((n + WORLDS - 1) % WORLDS), filmOf((n + 1) % WORLDS)]);
+    await openFilm(filmOf(n), [filmOf((n + WORLDS - 1) % WORLDS), filmOf((n + 1) % WORLDS)]);
   } catch (error) {
     console.warn(error);
     message('Couldn’t load the film.', 'Try again', () => location.reload());
@@ -25,11 +49,13 @@ if (world) {
   if (film) {
     const row = films.filter(f => !f.version);
     const at = row.findIndex(f => f.recipe.place === film.recipe.place);
-    openFilm(film, row.length < 2 ? [] : [row[(at - 1 + row.length) % row.length], row[(at + 1) % row.length]]);
+    await openFilm(film, row.length < 2 ? [] : [row[(at - 1 + row.length) % row.length], row[(at + 1) % row.length]]);
   } else if (films.length) message('Film not found.', 'Browse films', () => location.assign('/'));
 }
 
-function openFilm(film, beside) {
+async function openFilm(film, beside) {
+  film.recipe = { crew: 1, ...film.recipe };
+  let kept = await keptEdit(film), recipe = kept;
   const title = film.name + ' · ' + film.style + ' · tinyloops';
   const description = film.where + '. Play with the 3D scene or watch the ' + film.recipe.seconds + '-second loop.';
   document.title = title;
@@ -50,7 +76,6 @@ function openFilm(film, beside) {
     link.title = other.name + ', ' + other.style;
   });
   $('browse').hidden = !beside.length;
-  if (film.url) $('download').href = film.url;
   let canvas = $('scene');
   const video = $('video'), time = $('time'), sound = $('sound');
   canvas.setAttribute('aria-label', film.name + ', interactive scene');
@@ -66,12 +91,17 @@ function openFilm(film, beside) {
 
   let score;
   const wav = async () => {
-    score ??= import('./compose.js').then(({ compose }) => compose(film));
+    score ??= film.sound
+      ? fetch(film.sound).then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error('The sound didn’t load.')))
+      : import('./compose.js').then(({ compose }) => compose(film));
+    score.catch(() => { score = null; }); // so it can be tried again
     return (await score).slice(0); // whoever decodes it takes the bytes
   };
   const music = soundtrack(film.sound ?? wav, () => syncMusic());
   let live, watching = false, playing = !reduced.matches, audible = remembered() !== 'off';
-  let recipe = film.recipe, saving = false, mounted = 0, sharp = 0;
+  let saving = false, mounted = 0, sharp = 0, paint, movie = null;
+  const changed = () => !same(recipe, film.recipe);
+  const leaving = event => event.preventDefault();
   let u = 0, last = 0, frame, seeking = false;
 
   function position(value) {
@@ -130,7 +160,7 @@ function openFilm(film, beside) {
     watching = watch;
     canvas.hidden = watch;
     video.hidden = !watch;
-    $('tasks').hidden = watch || !$('editor').hidden;
+    buttons();
     $('play').disabled = sound.disabled = time.disabled = $('full').disabled = false;
     $('status').classList.remove('loading');
     $('status').textContent = live ? '' : 'The 3D scene is unavailable. Showing the video instead.';
@@ -146,9 +176,11 @@ function openFilm(film, beside) {
     const scene = live;
     live = null;
     scene?.dispose();
+    recipe = kept = film.recipe; // only the original has a video to show
+    $('film').style.setProperty('--ratio', film.width / film.height);
+    editing(false);
     if (film.url) return mode(true);
     canvas.hidden = true;
-    $('download').hidden = true;
     $('status').classList.remove('loading');
     $('status').textContent = 'This film is drawn live, and this browser can’t draw it. The ones at the top of the library have videos.';
     window.loader?.done();
@@ -345,101 +377,87 @@ function openFilm(film, beside) {
     for (const type of ['pointermove', 'pointerdown']) player.addEventListener(type, stir, { capture: true });
   }
 
-  if (!film.url) make();
-  // There is no video of a generated film until someone asks for one.
-  async function make() {
+  // The film's own video is on the site. Any other is made here, when someone asks for it.
+  function made() {
+    return changed() || !film.url;
+  }
+  async function make(event) {
     const link = $('download');
-    link.href = '#';
-    link.removeAttribute('download');
-    const { canMake, makeMp4 } = await import('./mp4.js');
-    link.hidden = !canMake;
-    const leaving = event => event.preventDefault();
-    link.onclick = async event => {
-      if (link.download) return; // made already
-      event.preventDefault();
-      if (saving) return;
-      saving = true;
-      sync();
-      addEventListener('beforeunload', leaving);
-      $('status').textContent = '';
-      link.textContent = 'Making 0%';
-      try {
-        const file = await makeMp4(film.recipe, await wav(), done => { link.textContent = 'Making ' + Math.round(done * 100) + '%'; });
-        link.href = URL.createObjectURL(file);
-        link.download = 'tinyloops-' + film.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.mp4';
-      } catch (error) {
-        console.warn(error);
-        $('status').textContent = 'Couldn’t make the video. ' + error.message;
-      }
-      removeEventListener('beforeunload', leaving);
-      link.textContent = 'Download MP4';
-      saving = false;
-      sync();
-      if (link.download) link.click();
-    };
+    if (link.download || !made()) return; // it is there to take
+    event.preventDefault();
+    if (saving) return;
+    saving = true;
+    sync();
+    buttons();
+    addEventListener('beforeunload', leaving);
+    $('status').textContent = '';
+    link.textContent = 'Making 0%';
+    try {
+      const { makeMp4 } = await import('./mp4.js');
+      const file = await makeMp4(recipe, await wav(), done => { link.textContent = 'Making ' + Math.round(done * 100) + '%'; });
+      movie = URL.createObjectURL(file);
+    } catch (error) {
+      console.warn(error);
+      $('status').textContent = 'Couldn’t make the video. ' + error.message;
+    }
+    removeEventListener('beforeunload', leaving);
+    link.textContent = 'Download MP4';
+    saving = false;
+    sync();
+    buttons();
+    if (movie) link.click();
   }
+  $('download').onclick = make;
 
-  if (film.editable) edit();
-  async function edit() {
-    const [{ editor }, { resolve }] = await Promise.all([import('./edit.js'), import('/src/index.js')]);
-    const key = q => JSON.stringify(Object.entries(q).sort());
-    const original = key(film.recipe);
-    const paint = editor(() => recipe, change);
-    function apply(next) {
-      recipe = next;
-      const same = key(recipe) === original;
-      $('undo').hidden = same;
-      $('save').hidden = same;
-      $('download').hidden = !same;
-      $('download').href = film.url;
-      if (live) $('status').textContent = '';
-      paint();
-    }
-    function change(part) {
-      apply(resolve({ ...recipe, ...part }));
-      mount();
-    }
-    $('undo').onclick = () => {
-      apply(film.recipe);
-      mount();
-    };
-    apply(recipe);
-    $('edit').hidden = false;
-    $('edit').onclick = () => {
-      const open = $('editor').hidden;
-      $('editor').hidden = !open;
-      $('tasks').hidden = open || watching;
-      $('edit').textContent = open ? 'Done' : 'Edit';
-      $('edit').setAttribute('aria-expanded', open);
-      $('film').classList.toggle('editing', open);
-    };
-    const leaving = event => event.preventDefault();
-    $('save').onclick = async () => {
-      const controls = [...$('editor').querySelectorAll('button, select'), $('undo'), $('save')];
-      const before = controls.map(c => c.disabled);
-      saving = true;
-      sync();
-      for (const control of controls) control.disabled = true;
-      $('save').textContent = 'Saving 0%';
-      $('status').textContent = '';
-      addEventListener('beforeunload', leaving);
-      try {
-        const { renderToServer } = await import('/src/browser.js');
-        const id = ['mine', recipe.place, recipe.style, recipe.palette, Date.now().toString(36)].join('-');
-        const result = await renderToServer({ ...recipe, id }, done => { $('save').textContent = 'Saving ' + Math.round(done * 100) + '%'; });
-        if (result.error) throw new Error(result.error);
-        $('download').href = result.url;
-        $('download').hidden = false;
-        $('save').hidden = true;
-        $('status').textContent = 'Saved. Your version is ready to download.';
-      } catch (error) {
-        $('status').textContent = 'Couldn’t save the film. ' + error.message;
-      }
-      removeEventListener('beforeunload', leaving);
-      controls.forEach((control, i) => { control.disabled = before[i]; });
-      $('save').textContent = 'Save';
-      saving = false;
-      sync();
-    };
+  // A change is only tried on. Save keeps it, in this browser; anything else drops it.
+  function change(part) {
+    recipe = { ...recipe, ...part };
+    drop();
+    $('status').textContent = '';
+    paint();
+    buttons();
+    mount();
   }
+  function drop() {
+    if (movie) URL.revokeObjectURL(movie);
+    movie = null;
+  }
+  function editing(open) {
+    $('editor').hidden = !open;
+    $('film').classList.toggle('editing', open);
+    buttons();
+  }
+  function buttons() {
+    const open = !$('editor').hidden, unsaved = !same(recipe, kept), link = $('download');
+    $('tasks').hidden = open || watching || !live;
+    $('edit').hidden = !live || !paint;
+    $('edit').textContent = !open ? 'Edit' : unsaved ? 'Discard' : 'Done';
+    $('edit').setAttribute('aria-expanded', open);
+    $('save').hidden = !unsaved;
+    $('undo').hidden = !open || !changed();
+    link.hidden = unsaved || made() && (!canMake || !live);
+    link.href = (made() ? movie : film.url) ?? '#';
+    if (!made()) link.download = '';
+    else if (movie) link.download = 'tinyloops-' + film.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.mp4';
+    else link.removeAttribute('download');
+    for (const control of [...$('editor').querySelectorAll('button, select'), $('edit'), $('save'), $('undo')]) control.disabled = saving;
+  }
+  $('undo').onclick = () => change(film.recipe);
+  $('edit').onclick = () => {
+    const open = $('editor').hidden;
+    if (!open && !same(recipe, kept)) change(kept);
+    editing(open);
+  };
+  $('save').onclick = () => {
+    kept = recipe;
+    const stored = keep(film, changed() ? kept : null);
+    editing(false);
+    $('status').textContent = !changed() ? 'Back to the original.' : stored ? 'Saved in this browser.' : 'Saved until you leave this page.';
+    $('edit').focus({ preventScroll: true });
+  };
+  import('./edit.js').then(({ editor }) => {
+    paint = editor(() => recipe, change);
+    paint();
+    buttons();
+  });
 }

@@ -42,10 +42,11 @@ combinations come round sooner.
 
 ## Film library
 
-Open a film to play with its live scene, go full screen or download the MP4. When
-running locally, **Edit** changes its style, colours, characters and shape; **Save**
-renders a new MP4 into `out/`. The library shows one film per place, so restyled versions
-are saved but not listed. Names live in `src/places/`.
+Open a film to play with its live scene, go full screen or download the MP4. **Edit**
+changes its style, colours, characters and shape. **Save** keeps your version in that
+browser, and the download becomes your version, made on the spot; an unsaved change is
+dropped. The library shows one film per place, so restyled versions in `out/` are not
+listed. Names live in `src/places/`.
 Choose another local port with `npm run gallery -- --port 5050`.
 
 Serve `dist/` from the root of a static host. It includes the original films,

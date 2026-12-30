@@ -98,7 +98,7 @@ export function world(n) {
       crew: { conga: 5, seesaw: 2 }[plot] ?? 1,
     },
     music: { root: 50 + Math.floor(r() * 13), mode: r.pick(['major', 'minor', 'dorian', 'lydian', 'mixolydian']), lead: deal(['glass', 'pluck', 'musicbox', 'chip', 'accordion', 'music', 'square'], n, 3), steps: r.pick([32, 32, 48, 24]), chords: r.pick(CHORDS) },
-    beats: [], build: (k) => build(k, w, props),
+    most: facts('s', STORIES, plot).max ?? 5, beats: [], build: (k) => build(k, w, props),
   };
   // Sounds come from what happens, so ask the parts. `probe` records them without drawing.
   w.beats = BEATS(mark, plot);

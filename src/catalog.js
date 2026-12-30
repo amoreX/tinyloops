@@ -42,7 +42,6 @@ export function catalog(out, local = false) {
       width, height, poster: slide.poster, url: slide.url,
       preview: slide.url.replace('/out/', '/previews/'), sound: '/sound/' + id + '.m4a',
     };
-    if (local) film.editable = true;
     films.push(film);
   }
   const rank = f => opening.includes(f.id) ? opening.indexOf(f.id) : opening.length;

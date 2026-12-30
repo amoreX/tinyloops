@@ -57,7 +57,6 @@ function page(src) {
 for (const file of readdirSync(path.join(root, 'site'), { recursive: true, withFileTypes: true })) {
   if (!file.isFile()) continue;
   const src = path.relative(root, path.join(file.parentPath, file.name));
-  if (file.name === 'edit.js') continue; // saving a changed film needs the local server
   if (src.endsWith('.html')) page(src);
   else copy(src);
 }
