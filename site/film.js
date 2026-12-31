@@ -63,10 +63,8 @@ async function openFilm(film, beside) {
   document.querySelector('meta[property="og:title"]').content = title;
   document.querySelector('meta[property="og:description"]').content = description;
   const url = document.querySelector('meta[property="og:url"]');
-  const image = document.querySelector('meta[property="og:image"]');
   if (url) {
     url.content = new URL(filmLink(film), url.content).href;
-    if (image && film.poster) image.content = new URL(film.poster, url.content).href;
   }
   $('film').style.setProperty('--ratio', film.width / film.height);
   $('name').textContent = film.name;

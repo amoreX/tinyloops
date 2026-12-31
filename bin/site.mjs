@@ -40,10 +40,16 @@ function page(src) {
   if (site) {
     const route = dest.replace(/index\.html$/, '');
     tags.push(`<meta property="og:url" content="${new URL(route, site)}">`);
-    if (films.some(f => f.id === '03-snowed-in' && f.poster)) {
-      tags.push(`<meta property="og:image" content="${new URL('/out/03-snowed-in.jpg', site)}">`);
-      if (!route) tags.push('<meta property="og:image:alt" content="Hype Train, a miniature railway in a snow globe">');
-    }
+    // What a link looks like when it is shared. X only shows a large picture when it is asked to.
+    tags.push(
+      `<meta property="og:site_name" content="tinyloops">`,
+      `<meta property="og:image" content="${new URL('/site/card.jpg', site)}">`,
+      '<meta property="og:image:type" content="image/jpeg">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:alt" content="An infinity loop drawn in eight art styles, with a neon hotel and a sushi bar inside it">',
+      '<meta name="twitter:card" content="summary_large_image">',
+    );
   }
   // Counts visits on Vercel. The script only exists there, so local pages leave it out.
   if (site) tags.push('<script src="/site/visits.js"></script>', '<script defer src="/_vercel/insights/script.js"></script>');
